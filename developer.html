@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genesis Net Technologies — Staff Attendance &amp; Payroll System</title>
+
+  
+    <body>
+<!-- DEVELOPER DASHBOARD PANEL -->
+  <div id="dev-panel" class="dev-panel">
+    <div class="admin-header">
+      <div>
+        <strong>Developer Dashboard</strong>
+        <div id="dev-session-info" style="font-size:13px; color:#134e4a;"></div>
+      </div>
+      <div>
+        <button type="button" class="btn btn-lock" onclick="lockDeveloperPanel()">Lock Developer</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="dev-tab-btn active" onclick="switchDevTab('dev-clients-tab', this)">Client Assignments</button>
+      <button type="button" class="dev-tab-btn" onclick="switchDevTab('dev-license-tab', this)">License Key Reset</button>
+    </div>
+
+    <div id="dev-clients-tab" class="dev-section active">
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h4>Assign / Update Client Deployment</h4>
+          <form id="assign-client-form" onsubmit="handleAssignClient(event)">
+            <input type="text" id="dev-client-id" class="admin-field" placeholder="Client ID (e.g. CLI001)" required />
+            <input type="text" id="dev-client-name" class="admin-field" placeholder="Client / Organization Name" required />
+            <input type="text" id="dev-client-location" class="admin-field" placeholder="Location (e.g. Ggaba / Kampala)" />
+            <input type="text" id="dev-client-contact" class="admin-field" placeholder="Phone / WhatsApp / Email" />
+            <input type="text" id="dev-client-key" class="admin-field" placeholder="Assigned License Key (e.g. GEN_NET_TEC)" required />
+            <select id="dev-client-status" class="admin-field">
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Trial">Trial</option>
+            </select>
+            <input type="text" id="dev-client-notes" class="admin-field" placeholder="Notes (optional)" />
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:10px;">
+              <input type="checkbox" id="dev-apply-key-check" checked />
+              <span>Set as active deployment LICENSE_KEY</span>
+            </label>
+            <button type="submit" id="assign-client-btn" class="btn btn-success">Save Client Assignment</button>
+          </form>
+          <div id="dev-client-msg" class="status-msg"></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Assigned Clients Registry</h4>
+          <div style="margin-bottom:8px;">
+            <button type="button" class="btn btn-confirm" onclick="loadClientsRegistry()">Refresh Clients</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Client</th>
+                  <th>License Key</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dev-clients-tbody">
+                <tr><td colspan="4" style="text-align:center;">Loading client assignments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dev-license-tab" class="dev-section">
+      <div class="admin-card">
+        <h4>Developer License Key Reset &amp; Revocation</h4>
+        <p style="font-size:13px; color:#4a5568; margin-top:0;">
+          Current active Script Property <code>LICENSE_KEY</code>: <strong id="dev-active-key-display">---</strong>
+        </p>
+        <input type="text" id="dev-new-license-key" class="admin-field" placeholder="New License Key (e.g. GEN_NET_TEC_2026)" />
+        <div class="payroll-controls">
+          <button type="button" class="btn btn-success" onclick="handleDeveloperLicenseReset(false)">Reset / Set License Key</button>
+          <button type="button" class="btn btn-lock" onclick="handleDeveloperLicenseReset(true)">Clear / Revoke Key</button>
+        </div>
+      </body>
+      </html>
+        <div id="dev-license-msg" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
