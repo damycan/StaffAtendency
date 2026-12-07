@@ -810,13 +810,58 @@
       }
     }
 
+     let kioskState = { staff: [], settings: {}, today: "" };
+    let selectedAuthMode = "PIN";
+    let adminPasswordSession = "";
+    let adminIdleTimer = null;
+    let adminCache = { staff: [], logs: [], absentees: [], snapshots: [], settings: {} };
+    let lastPayrollResult = [];
+
+    /* ==================== UTILITY & ESCAPING (REQ 3) ==================== */
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, '<';')
-        .replace(/'/g, ");
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showBanner(elementId, message, isOk) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = message;
+      el.className = "status-banner " + (isOk ? "ok" : "err");
+    }
+
+    function clearBanner(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = "";
+      el.className = "status-banner";
+    }
+
+    /* ==================== BACKEND TRANSPORT LAYER ==================== */
+    function callBackend(action, payload) {
+      payload = payload || {};
+      if (!APPS_SCRIPT_URL && typeof google !== "undefined" && google.script && google.script.run) {
+        return new Promise(function (resolve, reject) {
+          google.script.run
+            .withSuccessHandler(function (res) { resolve(res); })
+            .withFailureHandler(function (err) { reject(err); })
+            .apiHandler(action, payload);
+        });
+      }
+
+      // Optional external LAN hosting via doPost(e)
+      return fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: action, payload: payload })
+      }).then(function (r) {
+        return r.json();
+      });
+    }
     }
   </script>
 </body>
