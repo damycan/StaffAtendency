@@ -840,8 +840,7 @@
       el.textContent = "";
       el.className = "status-banner";
     }
-
-    /* ==================== BACKEND TRANSPORT LAYER ==================== */
+ /* ==================== BACKEND TRANSPORT LAYER ==================== */
     function callBackend(action, payload) {
       payload = payload || {};
       if (!APPS_SCRIPT_URL && typeof google !== "undefined" && google.script && google.script.run) {
