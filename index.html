@@ -653,20 +653,6 @@
   </div>
 </div>
 
-<!-- DEVELOPER LOCK MODAL -->
-<div id="dev-admin-modal" class="modal">
-  <div class="modal-content">
-    <h3>Developer Access</h3>
-    <p style="color:#666; font-size:14px;">Enter the Developer password to manage clients and license keys.</p>
-    <input type="password" id="dev-admin-pass-input" class="pass-input" placeholder="Developer Password" />
-    <div>
-      <button type="button" class="btn btn-cancel" onclick="closeDevModal()">Cancel</button>
-      <button type="button" class="btn btn-dev" id="dev-admin-submit-btn" onclick="submitDeveloperLogin()">Unlock</button>
-    </div>
-    <div id="dev-admin-msg" class="status-msg"></div>
-  </div>
-</div>
-
 <script>
   window.genesisCaptureFingerprint = async function () {
     const BRIDGE_URL = "http://127.0.0.1:8765/scan";
