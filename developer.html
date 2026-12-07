@@ -143,6 +143,16 @@
 
   <script>
     /* ================= DEVELOPER DASHBOARD LOGIC ================= */
+
+/* =====================================================================
+       REQUIREMENT 2: DEFAULT EMPTY APPS_SCRIPT_URL FOR NATIVE google.script.run
+       ===================================================================== */
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyq4y4eol5xyWUMv75d_WwDAKL05tQ0-MHZyYaV28CX/dev";
+    const LICENSE_STORAGE_KEY = "gnt_activated_license_key";
+    const FINGERPRINT_BRIDGE_URL = "http://127.0.0.1:8765/scan";
+
+
+    
     function openDevModal() {
       document.getElementById("dev-admin-pass-input").value = "";
       document.getElementById("dev-admin-msg").textContent = "";
