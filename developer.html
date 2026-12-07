@@ -11,15 +11,15 @@
       border-left: 5px solid #0f766e; padding: 18px; border-radius: 8px; margin-bottom: 22px;
     }
 
-     tab-btn.active, .dev-tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
-    dev-tab-btn {
+     .tab-btn.active, .dev-tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+    .dev-tab-btn {
       padding: 8px 13px; border: 1px solid #99f6e4; background: #fff;
       color: #134e4a; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 13px;
     }
-    dev-tab-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .dev-tab-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
     admin-section, .dev-section { display: none; }
     admin-section.active, .dev-section.active { display: block; }
-    admin-grid {
+    .admin-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px; margin-top: 10px;
     } </style>
@@ -110,7 +110,7 @@
 
       
 
-      <scritp>/* ================= DEVELOPER DASHBOARD LOGIC ================= */
+      <script>/* ================= DEVELOPER DASHBOARD LOGIC ================= */
   function openDevModal() {
     document.getElementById("dev-admin-pass-input").value = "";
     document.getElementById("dev-admin-msg").textContent = "";
@@ -1442,6 +1442,6 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
-</scritp>
+</script>
     </body>
 </html>
