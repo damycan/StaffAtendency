@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base target="_top" />
+  <title>Genesis Net Technologies — Staff Attendance &amp; Payroll System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+      position: relative;
+      min-height: 100vh;
+    }
+    body.has-bg-photo { background-color: transparent; }
+    #bg-photo-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #bg-tint-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(244, 246, 249, 0.18);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* License Activation Screen */
+    #license-gate {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+    .license-box {
+      background: #ffffff;
+      width: 420px;
+      max-width: 95vw;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+      text-align: center;
+      border-top: 6px solid #1b6b2b;
+    }
+    .license-box h2 {
+      margin: 0 0 6px 0;
+      color: #1b6b2b;
+      font-size: 22px;
+    }
+    .license-box p {
+      color: #4a5568;
+      font-size: 13px;
+      margin: 0 0 18px 0;
+    }
+    .license-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: 2px solid #cbd5e0;
+      border-radius: 6px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .license-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* Main App Container (Hidden until licensed) */
+    #main-app-container {
+      display: none;
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1020px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(2px);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid rgba(0,0,0,0.08);
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    .header-center { text-align: center; flex: 1 1 260px; }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #fff;
+      background-color: #1b6b2b;
+      padding: 8px 14px;
+      border-radius: 6px;
+    }
+    .clock-badge {
+      font-size: 15px;
+      font-weight: bold;
+      color: #1e40af;
+      background: rgba(235, 248, 255, 0.92);
+      padding: 8px 14px;
+      border-radius: 6px;
+    }
+    .top-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1 1 260px;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 11px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    th { background: rgba(248, 250, 252, 0.94); color: #334155; font-weight: 600; }
+    .flag-missing {
+      color: #9b2c2c; background: #fff5f5; border: 1px solid #feb2b2;
+      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px;
+    }
+    .flag-late {
+      color: #975a16; background: #fffff0; border: 1px solid #f6e05e;
+      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px;
+    }
+    .flag-absent {
+      color: #4a5568; background: #edf2f7; border: 1px solid #cbd5e0;
+      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px;
+    }
+    .flag-spot {
+      color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .ded-input { width: 105px; padding: 6px 8px; font-size: 13px; border: 1px solid #cbd5e0; border-radius: 4px; }
+    input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: #2b6cb0; }
+    .time-badge {
+      font-weight: bold; color: #2f855a; background: #f0fff4;
+      padding: 4px 8px; border-radius: 4px; border: 1px solid #c6f6d5;
+    }
+    .btn {
+      padding: 9px 14px; font-size: 13px; border: none; border-radius: 5px;
+      cursor: pointer; margin: 2px; font-weight: 600;
+    }
+    .btn-confirm { background: #2b6cb0; color: #fff; }
+    .btn-success { background: #1b6b2b; color: #fff; }
+    .btn-cancel { background: #e2e8f0; color: #334155; }
+    .btn-admin { background: #1a202c; color: #fff; }
+    .btn-dev { background: #0f766e; color: #fff; }
+    .btn-lock { background: #c53030; color: #fff; }
+    .btn-preset { background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; }
+    .auth-mode-bar {
+      display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0;
+    }
+    .mode-pill {
+      padding: 6px 10px; font-size: 12px; border-radius: 5px;
+      border: 1px solid #cbd5e0; background: #f8fafc; cursor: pointer; font-weight: 600;
+    }
+    .mode-pill.active { background: #1b6b2b; color: #fff; border-color: #1b6b2b; }
+    .admin-panel {
+      display: none; background: rgba(247, 250, 252, 0.95); border: 1px solid #cbd5e0;
+      border-left: 5px solid #1b6b2b; padding: 18px; border-radius: 8px; margin-bottom: 22px;
+    }
+    .dev-panel {
+      display: none; background: rgba(240, 253, 250, 0.96); border: 1px solid #99f6e4;
+      border-left: 5px solid #0f766e; padding: 18px; border-radius: 8px; margin-bottom: 22px;
+    }
+    .admin-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .tab-btn {
+      padding: 8px 13px; border: 1px solid #cbd5e0; background: #fff;
+      color: #2d3748; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .tab-btn.active, .dev-tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+    .dev-tab-btn {
+      padding: 8px 13px; border: 1px solid #99f6e4; background: #fff;
+      color: #134e4a; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    .dev-tab-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .admin-section, .dev-section { display: none; }
+    .admin-section.active, .dev-section.active { display: block; }
+    .admin-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-top: 10px;
+    }
+    .admin-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px; }
+    .admin-card h4 { margin: 0 0 10px 0; color: #1a365d; }
+    .admin-field {
+      width: 100%; padding: 9px 10px; font-size: 14px; border: 1px solid #cbd5e0;
+      border-radius: 5px; margin-bottom: 10px; box-sizing: border-box;
+    }
+    .payroll-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .payroll-controls input[type="date"] { padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 5px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    .snapshot-gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px; margin-top: 12px;
+    }
+    .snapshot-card {
+      border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px;
+      background: #fff; text-align: center;
+    }
+    .snapshot-card img {
+      width: 100%; height: 120px; object-fit: cover;
+      border-radius: 4px; background: #0f172a;
+    }
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-content {
+      background: #fff; padding: 24px; border-radius: 8px; width: 370px;
+      max-width: 92vw; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .pin-input {
+      width: 86%; padding: 10px; font-size: 18px; text-align: center;
+      margin: 10px 0; border: 2px solid #cbd5e0; border-radius: 6px; box-sizing: border-box;
+    }
+    .pass-input {
+      width: 88%; padding: 10px; font-size: 15px; margin: 14px 0;
+      border: 2px solid #cbd5e0; border-radius: 6px; box-sizing: border-box;
+    }
+    .status-msg { margin-top: 10px; font-weight: bold; font-size: 13px; }
+    .link-btn {
+      background: none; border: none; color: #2b6cb0; text-decoration: underline;
+      cursor: pointer; font-size: 12px; margin-top: 8px; font-weight: 600;
+    }
+    .pin-change-box {
+      display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;
+    }
+    .app-footer {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+      font-size: 12px;
+      color: #4a5568;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      #bg-photo-layer, #bg-tint-layer, .btn, .admin-tabs, .top-bar, #superAdminBtn, #devDashboardBtn, .btn-lock, #license-gate, #dev-panel { display: none !important; }
+      .container { box-shadow: none; max-width: 100%; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="bg-photo-layer"></div>
+<div id="bg-tint-layer"></div>
+
+<!-- 1. LICENSE ACTIVATION GATE -->
+<div id="license-gate">
+  <div class="license-box">
+    <h2>Genesis Net Technologies</h2>
+    <p>Staff Attendance &amp; Payroll System — Software Activation</p>
+    <input type="text" id="license-key-input" class="license-input" placeholder="ENTER LICENSE KEY" autocomplete="off" />
+    <button type="button" id="activate-license-btn" class="btn btn-success" style="width:100%; padding:12px; font-size:15px;" onclick="submitLicenseActivation()">
+      Activate System
+    </button>
+    <div id="license-status-msg" class="status-msg"></div>
+    <div class="license-footer">
+      <strong>Genesis Net Technologies</strong> &bull; <em>Inventing Tomorrow, Today</em><br />
+      Support: +256 746 803012 / +256 789 428752
+    </div>
+  </div>
+</div>
+
+<!-- 2. MAIN ATTENDANCE, ADMIN & DEVELOPER SYSTEM -->
+<div id="main-app-container" class="container">
+  <div class="header">
+    <div id="live-clock-left" class="clock-badge">00:00:00</div>
+
+    <div class="header-center">
+      <h1 id="schoolHeading">Staff Attendance Register</h1>
+      <small id="current-date"></small>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div id="live-clock-right" class="clock-badge">00:00:00</div>
+      <button type="button" class="btn btn-cancel" onclick="toggleFullScreen()">Full Screen</button>
+      <button type="button" id="superAdminBtn" class="btn btn-admin" onclick="openSuperAdminModal()">
+        Super Admin
+      </button>
+      <button type="button" id="devDashboardBtn" class="btn btn-dev" onclick="openDevModal()">
+        Developer
+      </button>
+    </div>
+  </div>
+
+  <!-- DEVELOPER DASHBOARD PANEL -->
+  <div id="dev-panel" class="dev-panel">
+    <div class="admin-header">
+      <div>
+        <strong>Developer Dashboard</strong>
+        <div id="dev-session-info" style="font-size:13px; color:#134e4a;"></div>
+      </div>
+      <div>
+        <button type="button" class="btn btn-lock" onclick="lockDeveloperPanel()">Lock Developer</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="dev-tab-btn active" onclick="switchDevTab('dev-clients-tab', this)">Client Assignments</button>
+      <button type="button" class="dev-tab-btn" onclick="switchDevTab('dev-license-tab', this)">License Key Reset</button>
+    </div>
+
+    <div id="dev-clients-tab" class="dev-section active">
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h4>Assign / Update Client Deployment</h4>
+          <form id="assign-client-form" onsubmit="handleAssignClient(event)">
+            <input type="text" id="dev-client-id" class="admin-field" placeholder="Client ID (e.g. CLI001)" required />
+            <input type="text" id="dev-client-name" class="admin-field" placeholder="Client / Organization Name" required />
+            <input type="text" id="dev-client-location" class="admin-field" placeholder="Location (e.g. Ggaba / Kampala)" />
+            <input type="text" id="dev-client-contact" class="admin-field" placeholder="Phone / WhatsApp / Email" />
+            <input type="text" id="dev-client-key" class="admin-field" placeholder="Assigned License Key (e.g. GEN_NET_TEC)" required />
+            <select id="dev-client-status" class="admin-field">
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Trial">Trial</option>
+            </select>
+            <input type="text" id="dev-client-notes" class="admin-field" placeholder="Notes (optional)" />
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:10px;">
+              <input type="checkbox" id="dev-apply-key-check" checked />
+              <span>Set as active deployment LICENSE_KEY</span>
+            </label>
+            <button type="submit" id="assign-client-btn" class="btn btn-success">Save Client Assignment</button>
+          </form>
+          <div id="dev-client-msg" class="status-msg"></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Assigned Clients Registry</h4>
+          <div style="margin-bottom:8px;">
+            <button type="button" class="btn btn-confirm" onclick="loadClientsRegistry()">Refresh Clients</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Client</th>
+                  <th>License Key</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dev-clients-tbody">
+                <tr><td colspan="4" style="text-align:center;">Loading client assignments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dev-license-tab" class="dev-section">
+      <div class="admin-card">
+        <h4>Developer License Key Reset &amp; Revocation</h4>
+        <p style="font-size:13px; color:#4a5568; margin-top:0;">
+          Current active Script Property <code>LICENSE_KEY</code>: <strong id="dev-active-key-display">---</strong>
+        </p>
+        <input type="text" id="dev-new-license-key" class="admin-field" placeholder="New License Key (e.g. GEN_NET_TEC_2026)" />
+        <div class="payroll-controls">
+          <button type="button" class="btn btn-success" onclick="handleDeveloperLicenseReset(false)">Reset / Set License Key</button>
+          <button type="button" class="btn btn-lock" onclick="handleDeveloperLicenseReset(true)">Clear / Revoke Key</button>
+        </div>
+        <div id="dev-license-msg" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPER ADMIN & DEPARTMENT PANELS -->
+  <div id="admin-panel" class="admin-panel">
+    <div class="admin-header">
+      <div>
+        <strong>Super Admin Mode Active</strong>
+        <div id="admin-session-info" style="font-size:13px; color:#4a5568;"></div>
+      </div>
+      <div>
+        <button type="button" class="btn btn-cancel" onclick="window.print()">Print Report</button>
+        <button type="button" class="btn btn-lock" onclick="lockSuperAdmin()">Lock Session</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="tab-btn active" onclick="switchAdminTab('daily-tab', this)">Daily &amp; Absentees</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('staff-tab', this)">Staff &amp; PINs</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('payroll-tab', this)">Payroll &amp; Hours</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('override-tab', this)">Attendance Override</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('snapshots-tab', this); loadSnapshotsViewer();">Snapshots</button>
+      <button type="button" class="tab-btn" onclick="switchAdminTab('settings-tab', this)">Settings &amp; Rates</button>
+    </div>
+
+    <div id="daily-tab" class="admin-section active">
+      <div class="admin-card">
+        <h4>Daily Attendance, Late, Missing Sign-Out &amp; Absentees</h4>
+        <div class="payroll-controls">
+          <label>Date: <input type="date" id="daily-report-date" /></label>
+          <select id="daily-filter-select" class="admin-field" style="max-width:210px; margin-bottom:0;" onchange="renderDailyReport()">
+            <option value="ALL">All (Logged + Absent)</option>
+            <option value="LATE">Late Only</option>
+            <option value="MISSING_OUT">Missing Sign-Out Only</option>
+            <option value="ABSENT">Absent Only</option>
+          </select>
+          <button type="button" class="btn btn-confirm" onclick="loadDailyReport()">Load Day Report</button>
+        </div>
+        <div id="daily-report-msg" class="status-msg"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff</th>
+                <th>Department</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Status / Flag</th>
+                <th>Hours</th>
+                <th>Audit</th>
+              </tr>
+            </thead>
+            <tbody id="daily-report-tbody">
+              <tr><td colspan="7" style="text-align:center;">Choose a date and click Load Day Report.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="staff-tab" class="admin-section">
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h4>Add Staff Member</h4>
+          <form id="add-staff-form" onsubmit="handleAddStaff(event)">
+            <input type="text" id="new-staff-id" class="admin-field" placeholder="Staff ID (e.g. STF012)" required />
+            <input type="text" id="new-staff-name" class="admin-field" placeholder="Full Name" required />
+            <input type="text" id="new-staff-dept" class="admin-field" placeholder="Department (e.g. IT, Admin, HR)" required />
+            <input type="password" id="new-staff-pin" class="admin-field" maxlength="4" pattern="\d{4}" placeholder="4-Digit PIN" required />
+            <input type="number" id="new-staff-rate" class="admin-field" min="0" step="50" placeholder="Custom Rate UGX/hr (optional)" />
+            <input type="text" id="new-staff-card" class="admin-field" placeholder="RFID / NFC Card UID (optional)" />
+            <input type="text" id="new-staff-bio" class="admin-field" placeholder="Fingerprint / Biometric ID (optional)" />
+            <button type="submit" id="add-staff-btn" class="btn btn-confirm">Add Staff</button>
+          </form>
+          <div id="add-staff-msg" class="status-msg"></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Reset Staff PIN</h4>
+          <form id="reset-pin-form" onsubmit="handleResetPin(event)">
+            <select id="reset-staff-select" class="admin-field" required>
+              <option value="">Select staff member...</option>
+            </select>
+            <input type="password" id="reset-new-pin" class="admin-field" maxlength="4" pattern="\d{4}" placeholder="New 4-Digit PIN" required />
+            <button type="submit" id="reset-pin-btn" class="btn btn-confirm">Reset PIN</button>
+          </form>
+          <div id="reset-pin-msg" class="status-msg"></div>
+        </div>
+
+        <div class="admin-card">
+          <h4>Activate / Deactivate &amp; Edit Staff</h4>
+          <form id="status-staff-form" onsubmit="handleUpdateStaffStatus(event)">
+            <select id="status-staff-select" class="admin-field" required>
+              <option value="">Select staff member...</option>
+            </select>
+            <input type="text" id="edit-staff-name" class="admin-field" placeholder="Update Name (optional)" />
+            <input type="text" id="edit-staff-dept" class="admin-field" placeholder="Update Department (optional)" />
+            <input type="number" id="edit-staff-rate" class="admin-field" min="0" step="50" placeholder="Update Rate UGX/hr (optional)" />
+            <input type="text" id="edit-staff-card" class="admin-field" placeholder="Update RFID / NFC Card UID (optional)" />
+            <input type="text" id="edit-staff-bio" class="admin-field" placeholder="Update Fingerprint / Biometric ID (optional)" />
+            <select id="staff-status-select" class="admin-field">
+              <option value="Active">Active (Shown on Kiosk)</option>
+              <option value="Inactive">Inactive (Hidden from Kiosk)</option>
+            </select>
+            <button type="submit" id="status-staff-btn" class="btn btn-success">Update Staff</button>
+          </form>
+          <div id="status-staff-msg" class="status-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="payroll-tab" class="admin-section">
+      <div class="admin-card">
+        <h4>Hours Worked, Advances/Deductions &amp; Net Pay Calculator</h4>
+        <div class="payroll-controls">
+          <button type="button" class="btn btn-preset" onclick="applyDatePreset('thisWeek')">This Week</button>
+          <button type="button" class="btn btn-preset" onclick="applyDatePreset('last7')">Last 7 Days</button>
+          <button type="button" class="btn btn-preset" onclick="applyDatePreset('thisMonth')">This Month</button>
+          <button type="button" class="btn btn-preset" onclick="applyDatePreset('lastMonth')">Last Month</button>
+        </div>
+        <div class="payroll-controls">
+          <label>From: <input type="date" id="payroll-start" /></label>
+          <label>To: <input type="date" id="payroll-end" /></label>
+          <button type="button" class="btn btn-confirm" onclick="runPayrollReport(false)">Calculate Pay</button>
+          <button type="button" class="btn btn-success" onclick="runPayrollReport(true)">Save to Salary Sheet</button>
+          <button type="button" class="btn btn-cancel" onclick="exportPayrollCsv()">Export CSV</button>
+        </div>
+        <div id="payroll-msg" class="status-msg"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Staff</th>
+                <th>Days</th>
+                <th>Late</th>
+                <th>Open Shifts</th>
+                <th>Hours</th>
+                <th>Rate (UGX)</th>
+                <th>Gross (UGX)</th>
+                <th>Deduction (UGX)</th>
+                <th>Net Pay (UGX)</th>
+              </tr>
+            </thead>
+            <tbody id="payroll-tbody">
+              <tr><td colspan="9" style="text-align:center;">Select a date range and click Calculate Pay.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-card" style="margin-top:16px;">
+        <h4>Per-Staff Shift Breakdown</h4>
+        <div class="payroll-controls">
+          <select id="breakdown-staff-select" class="admin-field" style="max-width:260px; margin-bottom:0;">
+            <option value="">All Staff (With Per-Staff Subtotals)</option>
+          </select>
+          <button type="button" class="btn btn-confirm" onclick="runShiftBreakdown()">Show Shift Breakdown</button>
+        </div>
+        <div id="breakdown-msg" class="status-msg"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Staff</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+                <th>Status</th>
+                <th>Hours</th>
+                <th>Rate (UGX)</th>
+                <th>Pay (UGX)</th>
+              </tr>
+            </thead>
+            <tbody id="breakdown-tbody">
+              <tr><td colspan="8" style="text-align:center;">Choose a staff member or leave on All Staff, then click Show Shift Breakdown.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="override-tab" class="admin-section">
+      <div class="admin-card">
+        <h4>Manual Attendance Correction / Fix Missed Sign-Out</h4>
+        <form id="override-form" onsubmit="handleOverrideLog(event)">
+          <div class="admin-grid">
+            <select id="override-staff-select" class="admin-field" required>
+              <option value="">Select staff member...</option>
+            </select>
+            <input type="date" id="override-date" class="admin-field" required />
+            <input type="time" id="override-time-in" class="admin-field" />
+            <input type="time" id="override-time-out" class="admin-field" />
+            <select id="override-status" class="admin-field">
+              <option value="On Time">On Time</option>
+              <option value="Late">Late</option>
+              <option value="Excused">Excused</option>
+            </select>
+          </div>
+          <button type="submit" id="override-btn" class="btn btn-confirm">Save Attendance Fix</button>
+        </form>
+        <div id="override-msg" class="status-msg"></div>
+      </div>
+    </div>
+
+    <div id="snapshots-tab" class="admin-section">
+      <div class="admin-card">
+        <h4>Webcam Sign-In / Sign-Out Snapshots</h4>
+        <div class="payroll-controls">
+          <label>Date: <input type="date" id="snapshot-date" /></label>
+          <button type="button" class="btn btn-confirm" onclick="loadSnapshotsViewer()">Load Snapshots</button>
+        </div>
+        <div id="snapshot-viewer-msg" class="status-msg"></div>
+        <div id="snapshot-gallery" class="snapshot-gallery"></div>
+      </div>
+    </div>
+
+    <div id="settings-tab" class="admin-section">
+      <div class="admin-card">
+        <h4>Kiosk, Background Photo &amp; Default Pay Rate Settings</h4>
+        <form id="settings-form" onsubmit="handleSaveSettings(event)">
+          <div class="admin-grid">
+            <div>
+              <label>School / Organization Name</label>
+              <input type="text" id="cfg-school-name" class="admin-field" required />
+            </div>
+            <div>
+              <label>Default Hourly Pay Rate (UGX)</label>
+              <input type="number" id="cfg-hourly-rate" class="admin-field" min="0" step="50" required />
+            </div>
+            <div>
+              <label>Late Threshold Hour (0–23)</label>
+              <input type="number" id="cfg-late-hour" class="admin-field" min="0" max="23" required />
+            </div>
+            <div>
+              <label>Late Threshold Minute (0–59)</label>
+              <input type="number" id="cfg-late-minute" class="admin-field" min="0" max="59" required />
+            </div>
+          </div>
+          <label>Organization Background Image URL or Base64 data:image/ (leave blank for default background)</label>
+          <input type="text" id="cfg-bg-image-url" class="admin-field" placeholder="https://example.com/campus.jpg or data:image/jpeg;base64,..." />
+          <label>Rotate Super Admin Password (optional, min 6 chars)</label>
+          <input type="password" id="cfg-new-super-pass" class="admin-field" minlength="6" placeholder="Leave blank to keep current password" />
+          <button type="submit" id="save-settings-btn" class="btn btn-success">Save Settings</button>
+        </form>
+        <div id="settings-msg" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEE KIOSK REGISTER -->
+  <div class="top-bar">
+    <input type="text" id="search" class="search-box" placeholder="Search your name or department (Admin, IT, HR, etc.)..." onkeyup="filterStaff()" />
+    <button type="button" class="btn btn-cancel" onclick="clearSearch()">Clear</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Staff Name</th>
+        <th>Department</th>
+        <th style="text-align:center;">Sign In</th>
+        <th style="text-align:center;">Sign Out</th>
+      </tr>
+    </thead>
+    <tbody id="staff-list">
+      <tr><td colspan="4" style="text-align:center;">Loading staff roster...</td></tr>
+    </tbody>
+  </table>
+
+  <div class="app-footer">
+    <strong>Genesis Net Technologies</strong> &bull; <em>Inventing Tomorrow, Today</em> &bull; Support: +256 746 803012 / +256 789 428752
+  </div>
+</div>
+
+<canvas id="silent-cam-canvas" width="240" height="180" style="display:none;"></canvas>
+
+<!-- STAFF VERIFICATION MODAL -->
+<div id="pin-modal" class="modal">
+  <div class="modal-content">
+    <h3 id="modal-title">Verify Identity</h3>
+    <p id="modal-subtitle" style="color:#666; font-size:13px; margin:4px 0;"></p>
+
+    <div style="margin:8px auto; width:140px; height:105px; border-radius:6px; overflow:hidden; background:#0f172a; border:1px solid #cbd5e0;">
+      <video id="silent-cam-video" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+    </div>
+    <div id="cam-status-hint" style="font-size:11px; color:#64748b; margin-bottom:6px;">Starting camera...</div>
+
+    <div class="auth-mode-bar">
+      <button type="button" id="mode-pin" class="mode-pill active" onclick="setAuthMode('PIN')">4-Digit PIN</button>
+      <button type="button" id="mode-rfid" class="mode-pill" onclick="setAuthMode('RFID')">RFID / NFC Card</button>
+      <button type="button" id="mode-bio" class="mode-pill" onclick="setAuthMode('BIOMETRIC')">Fingerprint</button>
+    </div>
+
+    <div id="auth-field-pin">
+      <input type="password" id="pin-input" class="pin-input" style="letter-spacing:5px;" maxlength="4" placeholder="••••" />
+    </div>
+
+    <div id="auth-field-rfid" style="display:none;">
+      <input type="text" id="rfid-input" class="pin-input" style="font-size:15px;" placeholder="Tap card on USB reader..." />
+      <small style="color:#64748b;">USB RFID readers type the card UID automatically.</small>
+    </div>
+
+    <div id="auth-field-bio" style="display:none;">
+      <button type="button" class="btn btn-preset" onclick="triggerUsbFingerprintScan()">Scan USB Fingerprint</button>
+      <input type="text" id="bio-id-input" class="pin-input" style="font-size:14px;" placeholder="Scanner ID / Fallback PIN" />
+    </div>
+
+    <div style="margin-top:8px;">
+      <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn btn-confirm" id="confirm-btn" onclick="submitAttendance()">Confirm</button>
+    </div>
+
+    <button type="button" class="link-btn" onclick="togglePinChangeBox()">Change My PIN</button>
+    <div id="pin-change-box" class="pin-change-box">
+      <input type="password" id="old-pin-input" class="pin-input" style="font-size:15px; margin:5px 0;" maxlength="4" placeholder="Current PIN" />
+      <input type="password" id="new-pin-input" class="pin-input" style="font-size:15px; margin:5px 0;" maxlength="4" placeholder="New 4-Digit PIN" />
+      <button type="button" class="btn btn-success" onclick="submitOwnPinChange()">Save New PIN</button>
+    </div>
+    <div id="status-msg" class="status-msg"></div>
+  </div>
+</div>
+
+<!-- SUPER ADMIN LOCK MODAL -->
+<div id="super-admin-modal" class="modal">
+  <div class="modal-content">
+    <h3>Super Admin Lock</h3>
+    <p style="color:#666; font-size:14px;">Enter the Super Admin password to unlock controls.</p>
+    <input type="password" id="super-admin-pass-input" class="pass-input" placeholder="Super Admin Password" />
+    <div>
+      <button type="button" class="btn btn-cancel" onclick="closeSuperAdminModal()">Cancel</button>
+      <button type="button" class="btn btn-confirm" id="super-admin-submit-btn" onclick="submitSuperAdminLogin()">Unlock</button>
+    </div>
+    <div id="super-admin-msg" class="status-msg"></div>
+  </div>
+</div>
+
+<!-- DEVELOPER LOCK MODAL -->
+<div id="dev-admin-modal" class="modal">
+  <div class="modal-content">
+    <h3>Developer Access</h3>
+    <p style="color:#666; font-size:14px;">Enter the Developer password to manage clients and license keys.</p>
+    <input type="password" id="dev-admin-pass-input" class="pass-input" placeholder="Developer Password" />
+    <div>
+      <button type="button" class="btn btn-cancel" onclick="closeDevModal()">Cancel</button>
+      <button type="button" class="btn btn-dev" id="dev-admin-submit-btn" onclick="submitDeveloperLogin()">Unlock</button>
+    </div>
+    <div id="dev-admin-msg" class="status-msg"></div>
+  </div>
+</div>
+
+<script>
+  window.genesisCaptureFingerprint = async function () {
+    const BRIDGE_URL = "http://127.0.0.1:8765/scan";
+    const resp = await fetch(BRIDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ timeoutMs: 10000 })
+    });
+    if (!resp.ok) {
+      throw new Error("Local fingerprint bridge HTTP " + resp.status);
+    }
+    const data = await resp.json();
+    if (!data || !data.success || !data.biometricId) {
+      return "";
+    }
+    return String(data.biometricId).trim();
+  };
+
+  const APPS_SCRIPT_URL = "";
+  const IDLE_LOCKOUT_MS = 10 * 60 * 1000;
+  const LICENSE_STORAGE_KEY = "gnt_activated_license_key";
+
+  let allStaff = [];
+  let currentSettings = {};
+  let latestPayrollRows = [];
+  let latestDailyData = { records: [], absentees: [] };
+  let spotCheckIds = new Set();
+  let selectedStaffId = null;
+  let selectedAction = null;
+  let currentAuthMode = "PIN";
+  let idleTimerId = null;
+  let camStream = null;
+  let isSubmittingAttendance = false;
+  let adminToken = "";
+  let devToken = "";
+
+  function callBackend(action, params) {
+    const safeParams = params || {};
+    const hasScriptRun = typeof google !== "undefined" && google.script && google.script.run;
+
+    if (hasScriptRun && !APPS_SCRIPT_URL) {
+      return new Promise(function(resolve, reject) {
+        try {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+
+          if (action === "verifyLicenseKey") {
+            runner.verifyLicenseKey(safeParams.licenseKey);
+          } else if (action === "getKioskSettings") {
+            runner.getKioskSettings();
+          } else if (action === "getStaffDashboard") {
+            runner.getStaffDashboard();
+          } else if (action === "recordAttendance") {
+            runner.recordAttendance(safeParams.staffId, safeParams.pin, safeParams.attendanceAction, safeParams.snapshotDataUrl, safeParams.authMeta);
+          } else if (action === "changeOwnPin") {
+            runner.changeOwnPin(safeParams.staffId, safeParams.currentPin, safeParams.newPin);
+          } else if (action === "verifySuperAdmin") {
+            runner.verifySuperAdmin(safeParams.password);
+          } else if (action === "verifyDeveloperAdmin") {
+            runner.verifyDeveloperAdmin(safeParams.password);
+          } else if (action === "getClientsList") {
+            runner.getClientsList(safeParams.devToken);
+          } else if (action === "assignClientLicense") {
+            runner.assignClientLicense(safeParams.devToken, safeParams.clientData);
+          } else if (action === "resetDeveloperLicenseKey") {
+            runner.resetDeveloperLicenseKey(safeParams.devToken, safeParams.newLicenseKey, safeParams.clearOnly);
+          } else if (action === "addStaffMember") {
+            runner.addStaffMember(safeParams.token, safeParams.staffId, safeParams.name, safeParams.department, safeParams.pin, safeParams.hourlyRate, safeParams.cardUid, safeParams.biometricId);
+          } else if (action === "resetStaffPin") {
+            runner.resetStaffPin(safeParams.token, safeParams.staffId, safeParams.newPin);
+          } else if (action === "updateStaffStatusOrDetails") {
+            runner.updateStaffStatusOrDetails(safeParams.token, safeParams.staffId, safeParams.status, safeParams.name, safeParams.department, safeParams.hourlyRate, safeParams.cardUid, safeParams.biometricId);
+          } else if (action === "overrideAttendanceLog") {
+            runner.overrideAttendanceLog(safeParams.token, safeParams.overrideData);
+          } else if (action === "getDailyAttendanceReport") {
+            runner.getDailyAttendanceReport(safeParams.token, safeParams.dateStr);
+          } else if (action === "getRecentSnapshots") {
+            runner.getRecentSnapshots(safeParams.token, safeParams.dateStr);
+          } else if (action === "generatePayrollSummary") {
+            runner.generatePayrollSummary(safeParams.token, safeParams.startDate, safeParams.endDate, safeParams.saveToSheet, safeParams.deductionsMap);
+          } else if (action === "getStaffShiftBreakdown") {
+            runner.getStaffShiftBreakdown(safeParams.token, safeParams.staffId, safeParams.startDate, safeParams.endDate);
+          } else if (action === "saveAdminSettings") {
+            runner.saveAdminSettings(safeParams.token, safeParams.settingsData);
+          } else {
+            reject(new Error("Unsupported action: " + action));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    if (!APPS_SCRIPT_URL) {
+      return Promise.reject(new Error("google.script.run is unavailable and APPS_SCRIPT_URL is blank."));
+    }
+
+    return fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ action: action }, safeParams))
+    }).then(function(res) {
+      return res.json();
+    });
+  }
+
+  /* ================= LICENSE GATE LOGIC ================= */
+  function submitLicenseActivation() {
+    const input = document.getElementById("license-key-input");
+    const msg = document.getElementById("license-status-msg");
+    const btn = document.getElementById("activate-license-btn");
+    const key = (input.value || "").trim().toUpperCase();
+
+    if (!key) {
+      msg.style.color = "#c53030";
+      msg.textContent = "Please enter your license key.";
+      return;
+    }
+
+    btn.disabled = true;
+    msg.style.color = "#2b6cb0";
+    msg.textContent = "Verifying license key...";
+
+    callBackend("verifyLicenseKey", { licenseKey: key })
+      .then(function(res) {
+        btn.disabled = false;
+        if (res && res.valid) {
+          localStorage.setItem(LICENSE_STORAGE_KEY, key);
+          msg.style.color = "#1b6b2b";
+          msg.textContent = res.message || "License verified.";
+          unlockLicensedSystem();
+        } else {
+          msg.style.color = "#c53030";
+          msg.textContent = (res && res.message) ? res.message : "Invalid license key.";
+        }
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        msg.style.color = "#c53030";
+        msg.textContent = "Verification error: " + (err && err.message ? err.message : err);
+      });
+  }
+
+  function unlockLicensedSystem() {
+    document.getElementById("license-gate").style.display = "none";
+    document.getElementById("main-app-container").style.display = "block";
+    initKioskSystem();
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    const savedKey = localStorage.getItem(LICENSE_STORAGE_KEY);
+    if (savedKey) {
+      callBackend("verifyLicenseKey", { licenseKey: savedKey })
+        .then(function(res) {
+          if (res && res.valid) {
+            unlockLicensedSystem();
+          } else {
+            localStorage.removeItem(LICENSE_STORAGE_KEY);
+            document.getElementById("license-gate").style.display = "flex";
+          }
+        })
+        .catch(function() {
+          unlockLicensedSystem();
+        });
+    } else {
+      document.getElementById("license-key-input").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          submitLicenseActivation();
+        }
+      });
+    }
+  });
+
+  /* ================= CLOCK & INITIALIZATION ================= */
+  function updateClocks() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const dateStr = now.toDateString();
+    document.getElementById("live-clock-left").textContent = timeStr;
+    document.getElementById("live-clock-right").textContent = timeStr;
+    document.getElementById("current-date").textContent = dateStr;
+  }
+
+  function initKioskSystem() {
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    const todayIso = new Date().toISOString().split("T")[0];
+    ["daily-report-date", "payroll-start", "payroll-end", "override-date", "snapshot-date"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el && !el.value) {
+        el.value = todayIso;
+      }
+    });
+
+    loadSettingsAndRoster();
+  }
+
+  function loadSettingsAndRoster() {
+    callBackend("getKioskSettings")
+      .then(function(cfg) {
+        if (!cfg) {
+          return;
+        }
+        currentSettings = cfg;
+        if (cfg.schoolName) {
+          document.getElementById("schoolHeading").textContent = cfg.schoolName;
+        }
+        if (document.getElementById("cfg-school-name")) {
+          document.getElementById("cfg-school-name").value = cfg.schoolName || "";
+        }
+        if (document.getElementById("cfg-hourly-rate")) {
+          document.getElementById("cfg-hourly-rate").value = cfg.hourlyRate || 0;
+        }
+        if (document.getElementById("cfg-late-hour")) {
+          document.getElementById("cfg-late-hour").value = cfg.lateHour !== undefined ? cfg.lateHour : 8;
+        }
+        if (document.getElementById("cfg-late-minute")) {
+          document.getElementById("cfg-late-minute").value = cfg.lateMinute !== undefined ? cfg.lateMinute : 30;
+        }
+        if (document.getElementById("cfg-bg-image-url")) {
+          document.getElementById("cfg-bg-image-url").value = cfg.bgImageUrl || "";
+        }
+
+        if (cfg.bgImageUrl) {
+          document.body.classList.add("has-bg-photo");
+          const bg = document.getElementById("bg-photo-layer");
+          bg.style.backgroundImage = "url('" + cfg.bgImageUrl + "')";
+          bg.style.display = "block";
+          document.getElementById("bg-tint-layer").style.display = "block";
+        }
+      })
+      .catch(function(err) {
+        console.error(err);
+      });
+
+    refreshStaffRoster();
+  }
+
+  function refreshStaffRoster() {
+    callBackend("getStaffDashboard")
+      .then(function(list) {
+        allStaff = Array.isArray(list) ? list : [];
+        renderStaffTable(allStaff);
+        populateStaffDropdowns(allStaff);
+      })
+      .catch(function(err) {
+        document.getElementById("staff-list").innerHTML =
+          '<tr><td colspan="4" style="text-align:center;color:#c53030;">Error loading staff: ' + escapeHtml(err.message) + '</td></tr>';
+      });
+  }
+
+  function renderStaffTable(list) {
+    const tbody = document.getElementById("staff-list");
+    const activeList = list.filter(function(s) {
+      return (s.status || "Active") === "Active";
+    });
+    if (!activeList.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No active staff members found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = activeList.map(function(s) {
+      const signInCell = s.timeIn
+        ? '<span class="time-badge">' + escapeHtml(s.timeIn) + '</span>'
+        : '<input type="checkbox" onclick="openAttendanceModal(\'' + escapeHtml(s.id) + '\', \'' + escapeHtml(s.name) + '\', \'IN\', this)" />';
+      const signOutCell = s.timeOut
+        ? '<span class="time-badge">' + escapeHtml(s.timeOut) + '</span>'
+        : '<input type="checkbox" ' + (!s.timeIn ? "disabled " : "") + 'onclick="openAttendanceModal(\'' + escapeHtml(s.id) + '\', \'' + escapeHtml(s.name) + '\', \'OUT\', this)" />';
+
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(s.name) + '</strong></td>' +
+          '<td>' + escapeHtml(s.department || "") + '</td>' +
+          '<td style="text-align:center;">' + signInCell + '</td>' +
+          '<td style="text-align:center;">' + signOutCell + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+  }
+
+  function populateStaffDropdowns(list) {
+    const ids = ["reset-staff-select", "status-staff-select", "override-staff-select"];
+    ids.forEach(function(id) {
+      const sel = document.getElementById(id);
+      if (!sel) {
+        return;
+      }
+      sel.innerHTML = '<option value="">Select staff member...</option>' +
+        list.map(function(s) {
+          return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.department || "General") + ')</option>';
+        }).join("");
+    });
+
+    const bdSel = document.getElementById("breakdown-staff-select");
+    if (bdSel) {
+      bdSel.innerHTML = '<option value="">All Staff (With Per-Staff Subtotals)</option>' +
+        list.map(function(s) {
+          return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>';
+        }).join("");
+    }
+  }
+
+  function filterStaff() {
+    const q = (document.getElementById("search").value || "").toLowerCase().trim();
+    if (!q) {
+      renderStaffTable(allStaff);
+      return;
+    }
+    const filtered = allStaff.filter(function(s) {
+      return (
+        (s.name || "").toLowerCase().includes(q) ||
+        (s.department || "").toLowerCase().includes(q) ||
+        (s.id || "").toLowerCase().includes(q)
+      );
+    });
+    renderStaffTable(filtered);
+  }
+
+  function clearSearch() {
+    document.getElementById("search").value = "";
+    renderStaffTable(allStaff);
+  }
+
+  /* ================= CAMERA & ATTENDANCE MODAL ================= */
+  function triggerUsbFingerprintScan() {
+    const msgDiv = document.getElementById("status-msg");
+    if (typeof window.genesisCaptureFingerprint === "function") {
+      msgDiv.style.color = "#2b6cb0";
+      msgDiv.innerText = "Place finger on USB scanner...";
+      Promise.resolve(window.genesisCaptureFingerprint()).then(function(bioId) {
+        if (bioId) {
+          document.getElementById("bio-id-input").value = String(bioId).trim();
+          submitAttendance();
+        } else {
+          msgDiv.style.color = "red";
+          msgDiv.innerText = "No fingerprint detected. Enter Scanner ID or PIN.";
+        }
+      });
+    } else {
+      msgDiv.style.color = "#2b6cb0";
+      msgDiv.innerText = "Connect USB scanner bridge or enter registered Biometric ID / PIN below.";
+      document.getElementById("bio-id-input").focus();
+    }
+  }
+
+  function setAuthMode(mode) {
+    currentAuthMode = mode;
+    ["PIN", "RFID", "BIOMETRIC"].forEach(function(m) {
+      const btn = document.getElementById("mode-" + m.toLowerCase());
+      if (btn) {
+        btn.classList.toggle("active", m === mode);
+      }
+    });
+    document.getElementById("auth-field-pin").style.display = mode === "PIN" ? "block" : "none";
+    document.getElementById("auth-field-rfid").style.display = mode === "RFID" ? "block" : "none";
+    document.getElementById("auth-field-bio").style.display = mode === "BIOMETRIC" ? "block" : "none";
+
+    if (mode === "RFID") {
+      document.getElementById("rfid-input").focus();
+    } else if (mode === "BIOMETRIC") {
+      document.getElementById("bio-id-input").focus();
+    } else {
+      document.getElementById("pin-input").focus();
+    }
+  }
+
+  async function startModalCamera() {
+    const hint = document.getElementById("cam-status-hint");
+    const video = document.getElementById("silent-cam-video");
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (hint) {
+          hint.textContent = "Camera API unavailable in this browser/frame.";
+        }
+        return false;
+      }
+      if (!camStream || !camStream.active) {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 240 }, height: { ideal: 180 }, facingMode: "user" },
+          audio: false
+        });
+      }
+      if (video.srcObject !== camStream) {
+        video.srcObject = camStream;
+      }
+      await video.play();
+      if (hint) {
+        hint.textContent = "Camera ready";
+      }
+      return true;
+    } catch (err) {
+      if (hint) {
+        hint.textContent = "Camera blocked: " + (err && err.name ? err.name : "Permission denied");
+      }
+      return false;
+    }
+  }
+
+  function captureSnapshotDataUrl() {
+    try {
+      const video = document.getElementById("silent-cam-video");
+      const canvas = document.getElementById("silent-cam-canvas");
+      if (!video || !canvas || video.readyState < 2) {
+        return "";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.72);
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function openAttendanceModal(staffId, staffName, action, checkboxEl) {
+    if (checkboxEl) {
+      checkboxEl.checked = false;
+    }
+    selectedStaffId = staffId;
+    selectedAction = action;
+    document.getElementById("modal-title").textContent = (action === "IN" ? "Sign In: " : "Sign Out: ") + staffName;
+    document.getElementById("modal-subtitle").textContent = "Verify using PIN, RFID card, or Fingerprint";
+    document.getElementById("pin-input").value = "";
+    document.getElementById("rfid-input").value = "";
+    document.getElementById("bio-id-input").value = "";
+    document.getElementById("status-msg").textContent = "";
+    document.getElementById("pin-change-box").style.display = "none";
+    setAuthMode("PIN");
+    document.getElementById("pin-modal").style.display = "flex";
+    startModalCamera();
+  }
+
+  function closeModal() {
+    document.getElementById("pin-modal").style.display = "none";
+    selectedStaffId = null;
+    selectedAction = null;
+  }
+
+  function togglePinChangeBox() {
+    const box = document.getElementById("pin-change-box");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
+  function submitAttendance() {
+    if (isSubmittingAttendance || !selectedStaffId) {
+      return;
+    }
+    const msgDiv = document.getElementById("status-msg");
+    const btn = document.getElementById("confirm-btn");
+
+    let credential = "";
+    if (currentAuthMode === "PIN") {
+      credential = document.getElementById("pin-input").value.trim();
+    } else if (currentAuthMode === "RFID") {
+      credential = document.getElementById("rfid-input").value.trim();
+    } else {
+      credential = document.getElementById("bio-id-input").value.trim();
+    }
+
+    if (!credential) {
+      msgDiv.style.color = "#c53030";
+      msgDiv.textContent = "Please enter your PIN or scan your credential.";
+      return;
+    }
+
+    isSubmittingAttendance = true;
+    btn.disabled = true;
+    msgDiv.style.color = "#2b6cb0";
+    msgDiv.textContent = "Recording attendance...";
+
+    const snapshotDataUrl = captureSnapshotDataUrl();
+    const authMeta = { mode: currentAuthMode, credential: credential };
+
+    callBackend("recordAttendance", {
+      staffId: selectedStaffId,
+      pin: credential,
+      attendanceAction: selectedAction,
+      snapshotDataUrl: snapshotDataUrl,
+      authMeta: authMeta
+    })
+      .then(function(res) {
+        isSubmittingAttendance = false;
+        btn.disabled = false;
+        if (res && res.success) {
+          msgDiv.style.color = "#1b6b2b";
+          msgDiv.textContent = res.message || "Recorded!";
+          setTimeout(function() {
+            closeModal();
+            refreshStaffRoster();
+          }, 800);
+        } else {
+          msgDiv.style.color = "#c53030";
+          msgDiv.textContent = (res && res.message) ? res.message : "Verification failed.";
+        }
+      })
+      .catch(function(err) {
+        isSubmittingAttendance = false;
+        btn.disabled = false;
+        msgDiv.style.color = "#c53030";
+        msgDiv.textContent = "Error: " + err.message;
+      });
+  }
+
+  function submitOwnPinChange() {
+    const oldPin = document.getElementById("old-pin-input").value.trim();
+    const newPin = document.getElementById("new-pin-input").value.trim();
+    const msgDiv = document.getElementById("status-msg");
+
+    if (!/^\d{4}$/.test(oldPin) || !/^\d{4}$/.test(newPin)) {
+      msgDiv.style.color = "#c53030";
+      msgDiv.textContent = "Both current and new PINs must be 4 digits.";
+      return;
+    }
+
+    callBackend("changeOwnPin", { staffId: selectedStaffId, currentPin: oldPin, newPin: newPin })
+      .then(function(res) {
+        msgDiv.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msgDiv.textContent = (res && res.message) || "Done.";
+        if (res && res.success) {
+          document.getElementById("pin-change-box").style.display = "none";
+        }
+      })
+      .catch(function(err) {
+        msgDiv.style.color = "#c53030";
+        msgDiv.textContent = err.message;
+      });
+  }
+
+  /* ================= DEVELOPER DASHBOARD LOGIC ================= */
+  function openDevModal() {
+    document.getElementById("dev-admin-pass-input").value = "";
+    document.getElementById("dev-admin-msg").textContent = "";
+    document.getElementById("dev-admin-modal").style.display = "flex";
+    document.getElementById("dev-admin-pass-input").focus();
+  }
+
+  function closeDevModal() {
+    document.getElementById("dev-admin-modal").style.display = "none";
+  }
+
+  function submitDeveloperLogin() {
+    const pass = document.getElementById("dev-admin-pass-input").value;
+    const msg = document.getElementById("dev-admin-msg");
+    const btn = document.getElementById("dev-admin-submit-btn");
+    if (!pass) {
+      return;
+    }
+
+    btn.disabled = true;
+    msg.style.color = "#0f766e";
+    msg.textContent = "Verifying developer credentials...";
+
+    callBackend("verifyDeveloperAdmin", { password: pass })
+      .then(function(res) {
+        btn.disabled = false;
+        if (res && res.success) {
+          devToken = res.token || pass;
+          closeDevModal();
+          document.getElementById("dev-panel").style.display = "block";
+          document.getElementById("dev-session-info").textContent =
+            "Developer session active • Client assignment & license key controls enabled.";
+          loadClientsRegistry();
+        } else {
+          msg.style.color = "#c53030";
+          msg.textContent = (res && res.message) ? res.message : "Incorrect Developer password.";
+        }
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        msg.style.color = "#c53030";
+        msg.textContent = "Error: " + err.message;
+      });
+  }
+
+  function lockDeveloperPanel() {
+    devToken = "";
+    document.getElementById("dev-panel").style.display = "none";
+  }
+
+  function switchDevTab(sectionId, btnEl) {
+    document.querySelectorAll(".dev-section").forEach(function(sec) {
+      sec.classList.remove("active");
+    });
+    document.querySelectorAll(".dev-tab-btn").forEach(function(b) {
+      b.classList.remove("active");
+    });
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.classList.add("active");
+    }
+    if (btnEl) {
+      btnEl.classList.add("active");
+    }
+  }
+
+  function loadClientsRegistry() {
+    const tbody = document.getElementById("dev-clients-tbody");
+    callBackend("getClientsList", { devToken: devToken })
+      .then(function(data) {
+        const activeKey = (data && data.activeLicenseKey) ? data.activeLicenseKey : "(Not Set)";
+        const keyEl = document.getElementById("dev-active-key-display");
+        if (keyEl) {
+          keyEl.textContent = activeKey;
+        }
+
+        const list = (data && Array.isArray(data.clients)) ? data.clients : [];
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No clients assigned yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(function(c) {
+          return (
+            '<tr style="cursor:pointer;" onclick="prefillClientForm(\'' +
+              escapeHtml(c.clientId) + '\', \'' +
+              escapeHtml(c.clientName) + '\', \'' +
+              escapeHtml(c.location) + '\', \'' +
+              escapeHtml(c.contact) + '\', \'' +
+              escapeHtml(c.licenseKey) + '\', \'' +
+              escapeHtml(c.status) + '\', \'' +
+              escapeHtml(c.notes) + '\')">' +
+              '<td><strong>' + escapeHtml(c.clientId) + '</strong></td>' +
+              '<td>' + escapeHtml(c.clientName) + (c.location ? ' <small>(' + escapeHtml(c.location) + ')</small>' : '') + '</td>' +
+              '<td>' + escapeHtml(c.licenseKey) + '</td>' +
+              '<td>' + escapeHtml(c.status || "Active") + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+      })
+      .catch(function(err) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#c53030;">' + escapeHtml(err.message) + '</td></tr>';
+      });
+  }
+
+  function prefillClientForm(cid, cname, loc, contact, lkey, status, notes) {
+    document.getElementById("dev-client-id").value = cid || "";
+    document.getElementById("dev-client-name").value = cname || "";
+    document.getElementById("dev-client-location").value = loc || "";
+    document.getElementById("dev-client-contact").value = contact || "";
+    document.getElementById("dev-client-key").value = lkey || "";
+    document.getElementById("dev-client-status").value = status || "Active";
+    document.getElementById("dev-client-notes").value = notes || "";
+  }
+
+  function handleAssignClient(e) {
+    e.preventDefault();
+    const msg = document.getElementById("dev-client-msg");
+    msg.style.color = "#0f766e";
+    msg.textContent = "Saving client assignment...";
+
+    const applyToDeployment = document.getElementById("dev-apply-key-check").checked;
+    const assignedKey = document.getElementById("dev-client-key").value.trim().toUpperCase();
+
+    callBackend("assignClientLicense", {
+      devToken: devToken,
+      clientData: {
+        clientId: document.getElementById("dev-client-id").value.trim().toUpperCase(),
+        clientName: document.getElementById("dev-client-name").value.trim(),
+        location: document.getElementById("dev-client-location").value.trim(),
+        contact: document.getElementById("dev-client-contact").value.trim(),
+        licenseKey: assignedKey,
+        status: document.getElementById("dev-client-status").value,
+        notes: document.getElementById("dev-client-notes").value.trim(),
+        applyToDeployment: applyToDeployment
+      }
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "Client saved.";
+        if (res && res.success) {
+          if (applyToDeployment && assignedKey) {
+            localStorage.setItem(LICENSE_STORAGE_KEY, assignedKey);
+          }
+          loadClientsRegistry();
+        }
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function handleDeveloperLicenseReset(clearOnly) {
+    const msg = document.getElementById("dev-license-msg");
+    const newKey = (document.getElementById("dev-new-license-key").value || "").trim().toUpperCase();
+
+    if (!clearOnly && !newKey) {
+      msg.style.color = "#c53030";
+      msg.textContent = "Enter a new license key first.";
+      return;
+    }
+
+    msg.style.color = "#0f766e";
+    msg.textContent = clearOnly ? "Revoking license key..." : "Updating license key...";
+
+    callBackend("resetDeveloperLicenseKey", {
+      devToken: devToken,
+      newLicenseKey: newKey,
+      clearOnly: Boolean(clearOnly)
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "Done.";
+        if (res && res.success) {
+          document.getElementById("dev-new-license-key").value = "";
+          if (clearOnly) {
+            localStorage.removeItem(LICENSE_STORAGE_KEY);
+          } else if (res.activeLicenseKey) {
+            localStorage.setItem(LICENSE_STORAGE_KEY, res.activeLicenseKey);
+          }
+          loadClientsRegistry();
+        }
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  /* ================= SUPER ADMIN LOCK & TABS ================= */
+  function openSuperAdminModal() {
+    document.getElementById("super-admin-pass-input").value = "";
+    document.getElementById("super-admin-msg").textContent = "";
+    document.getElementById("super-admin-modal").style.display = "flex";
+    document.getElementById("super-admin-pass-input").focus();
+  }
+
+  function closeSuperAdminModal() {
+    document.getElementById("super-admin-modal").style.display = "none";
+  }
+
+  function submitSuperAdminLogin() {
+    const pass = document.getElementById("super-admin-pass-input").value;
+    const msg = document.getElementById("super-admin-msg");
+    const btn = document.getElementById("super-admin-submit-btn");
+    if (!pass) {
+      return;
+    }
+
+    btn.disabled = true;
+    msg.style.color = "#2b6cb0";
+    msg.textContent = "Verifying...";
+
+    callBackend("verifySuperAdmin", { password: pass })
+      .then(function(res) {
+        btn.disabled = false;
+        if (res && res.success) {
+          adminToken = res.token || pass;
+          closeSuperAdminModal();
+          document.getElementById("admin-panel").style.display = "block";
+          document.getElementById("admin-session-info").textContent =
+            "Apps Script Mode • Session active (auto-locks after 10m idle).";
+          resetIdleLockTimer();
+          loadDailyReport();
+        } else {
+          msg.style.color = "#c53030";
+          msg.textContent = (res && res.message) ? res.message : "Incorrect Super Admin password.";
+        }
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        msg.style.color = "#c53030";
+        msg.textContent = "Error: " + err.message;
+      });
+  }
+
+  function lockSuperAdmin() {
+    adminToken = "";
+    document.getElementById("admin-panel").style.display = "none";
+    if (idleTimerId) {
+      clearTimeout(idleTimerId);
+    }
+  }
+
+  function resetIdleLockTimer() {
+    if (idleTimerId) {
+      clearTimeout(idleTimerId);
+    }
+    if (!adminToken) {
+      return;
+    }
+    idleTimerId = setTimeout(lockSuperAdmin, IDLE_LOCKOUT_MS);
+  }
+
+  ["click", "keydown", "mousemove"].forEach(function(evt) {
+    document.addEventListener(evt, function() {
+      if (adminToken) {
+        resetIdleLockTimer();
+      }
+    });
+  });
+
+  function switchAdminTab(sectionId, btnEl) {
+    document.querySelectorAll(".admin-section").forEach(function(sec) {
+      sec.classList.remove("active");
+    });
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.remove("active");
+    });
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.classList.add("active");
+    }
+    if (btnEl) {
+      btnEl.classList.add("active");
+    }
+  }
+
+  /* ================= ADMIN ACTIONS ================= */
+  function loadDailyReport() {
+    const dateStr = document.getElementById("daily-report-date").value;
+    const msg = document.getElementById("daily-report-msg");
+    msg.style.color = "#2b6cb0";
+    msg.textContent = "Loading report...";
+
+    callBackend("getDailyAttendanceReport", { token: adminToken, dateStr: dateStr })
+      .then(function(data) {
+        msg.textContent = "";
+        latestDailyData = data || { records: [], absentees: [] };
+        renderDailyReport();
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function renderDailyReport() {
+    const tbody = document.getElementById("daily-report-tbody");
+    const filter = document.getElementById("daily-filter-select").value;
+    const records = latestDailyData.records || [];
+    const absentees = latestDailyData.absentees || [];
+
+    const rows = [];
+    if (filter === "ALL" || filter === "LATE" || filter === "MISSING_OUT") {
+      records.forEach(function(r) {
+        const isLate = (r.status || "").toLowerCase().includes("late");
+        const isMissing = r.timeIn && !r.timeOut;
+        if (filter === "LATE" && !isLate) {
+          return;
+        }
+        if (filter === "MISSING_OUT" && !isMissing) {
+          return;
+        }
+        rows.push(
+          '<tr>' +
+            '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+            '<td>' + escapeHtml(r.department || "") + '</td>' +
+            '<td>' + escapeHtml(r.timeIn || "---") + '</td>' +
+            '<td>' + (r.timeOut ? escapeHtml(r.timeOut) : '<span class="flag-missing">Missing</span>') + '</td>' +
+            '<td>' + (isLate ? '<span class="flag-late">Late</span>' : escapeHtml(r.status || "On Time")) + '</td>' +
+            '<td>' + Number(r.hours || 0).toFixed(2) + '</td>' +
+            '<td><span class="flag-spot" onclick="toggleSpotCheck(\'' + escapeHtml(r.staffId) + '\', this)">' + (spotCheckIds.has(r.staffId) ? "Verified" : "Flag Check") + '</span></td>' +
+          '</tr>'
+        );
+      });
+    }
+    if (filter === "ALL" || filter === "ABSENT") {
+      absentees.forEach(function(a) {
+        rows.push(
+          '<tr>' +
+            '<td><strong>' + escapeHtml(a.name) + '</strong></td>' +
+            '<td>' + escapeHtml(a.department || "") + '</td>' +
+            '<td>---</td>' +
+            '<td>---</td>' +
+            '<td><span class="flag-absent">Absent</span></td>' +
+            '<td>0</td>' +
+            '<td><span class="flag-spot" onclick="toggleSpotCheck(\'' + escapeHtml(a.id) + '\', this)">' + (spotCheckIds.has(a.id) ? "Verified" : "Flag Check") + '</span></td>' +
+          '</tr>'
+        );
+      });
+    }
+
+    tbody.innerHTML = rows.length
+      ? rows.join("")
+      : '<tr><td colspan="7" style="text-align:center;">No records match this filter.</td></tr>';
+  }
+
+  function toggleSpotCheck(id, el) {
+    if (spotCheckIds.has(id)) {
+      spotCheckIds.delete(id);
+      el.textContent = "Flag Check";
+    } else {
+      spotCheckIds.add(id);
+      el.textContent = "Verified";
+    }
+  }
+
+  function handleAddStaff(e) {
+    e.preventDefault();
+    const msg = document.getElementById("add-staff-msg");
+    msg.style.color = "#2b6cb0";
+    msg.textContent = "Adding staff member...";
+
+    callBackend("addStaffMember", {
+      token: adminToken,
+      staffId: document.getElementById("new-staff-id").value.trim(),
+      name: document.getElementById("new-staff-name").value.trim(),
+      department: document.getElementById("new-staff-dept").value.trim(),
+      pin: document.getElementById("new-staff-pin").value.trim(),
+      hourlyRate: Number(document.getElementById("new-staff-rate").value || 0),
+      cardUid: document.getElementById("new-staff-card").value.trim(),
+      biometricId: document.getElementById("new-staff-bio").value.trim()
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "Staff added.";
+        if (res && res.success) {
+          document.getElementById("add-staff-form").reset();
+          refreshStaffRoster();
+        }
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function handleResetPin(e) {
+    e.preventDefault();
+    const msg = document.getElementById("reset-pin-msg");
+    callBackend("resetStaffPin", {
+      token: adminToken,
+      staffId: document.getElementById("reset-staff-select").value,
+      newPin: document.getElementById("reset-new-pin").value.trim()
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "PIN updated.";
+        if (res && res.success) {
+          document.getElementById("reset-pin-form").reset();
+        }
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function handleUpdateStaffStatus(e) {
+    e.preventDefault();
+    const msg = document.getElementById("status-staff-msg");
+    callBackend("updateStaffStatusOrDetails", {
+      token: adminToken,
+      staffId: document.getElementById("status-staff-select").value,
+      status: document.getElementById("staff-status-select").value,
+      name: document.getElementById("edit-staff-name").value.trim(),
+      department: document.getElementById("edit-staff-dept").value.trim(),
+      hourlyRate: document.getElementById("edit-staff-rate").value ? Number(document.getElementById("edit-staff-rate").value) : null,
+      cardUid: document.getElementById("edit-staff-card").value.trim(),
+      biometricId: document.getElementById("edit-staff-bio").value.trim()
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "Staff updated.";
+        if (res && res.success) {
+          refreshStaffRoster();
+        }
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function applyDatePreset(preset) {
+    const now = new Date();
+    let start = new Date(now);
+    let end = new Date(now);
+    if (preset === "thisWeek") {
+      const day = now.getDay();
+      start.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+    } else if (preset === "last7") {
+      start.setDate(now.getDate() - 6);
+    } else if (preset === "thisMonth") {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+    } else if (preset === "lastMonth") {
+      start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      end = new Date(now.getFullYear(), now.getMonth(), 0);
+    }
+    document.getElementById("payroll-start").value = start.toISOString().split("T")[0];
+    document.getElementById("payroll-end").value = end.toISOString().split("T")[0];
+  }
+
+  function runPayrollReport(saveToSheet) {
+    const startDate = document.getElementById("payroll-start").value;
+    const endDate = document.getElementById("payroll-end").value;
+    const msg = document.getElementById("payroll-msg");
+    const deductionsMap = {};
+    document.querySelectorAll(".ded-input").forEach(function(inp) {
+      deductionsMap[inp.dataset.staffId] = Number(inp.value || 0);
+    });
+
+    msg.style.color = "#2b6cb0";
+    msg.textContent = saveToSheet ? "Saving payroll to Salary sheet..." : "Calculating payroll...";
+
+    callBackend("generatePayrollSummary", {
+      token: adminToken,
+      startDate: startDate,
+      endDate: endDate,
+      saveToSheet: saveToSheet,
+      deductionsMap: deductionsMap
+    })
+      .then(function(rows) {
+        latestPayrollRows = Array.isArray(rows) ? rows : [];
+        msg.style.color = "#1b6b2b";
+        msg.textContent = saveToSheet ? "Saved to Salary sheet." : "Payroll calculated.";
+        const tbody = document.getElementById("payroll-tbody");
+        if (!latestPayrollRows.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">No payroll data for this date range.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = latestPayrollRows.map(function(r) {
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              '<td>' + (r.days || 0) + '</td>' +
+              '<td>' + (r.late || 0) + '</td>' +
+              '<td>' + (r.openShifts || 0) + '</td>' +
+              '<td>' + Number(r.hours || 0).toFixed(2) + '</td>' +
+              '<td>' + Number(r.rate || 0).toLocaleString() + '</td>' +
+              '<td>' + Number(r.gross || 0).toLocaleString() + '</td>' +
+              '<td><input type="number" class="ded-input" data-staff-id="' + escapeHtml(r.staffId) + '" value="' + Number(r.deduction || 0) + '" min="0" step="500" /></td>' +
+              '<td><strong>' + Number(r.net || 0).toLocaleString() + '</strong></td>' +
+            '</tr>'
+          );
+        }).join("");
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function exportPayrollCsv() {
+    if (!latestPayrollRows.length) {
+      return;
+    }
+    const headers = ["Staff", "Days", "Late", "Open Shifts", "Hours", "Rate (UGX)", "Gross (UGX)", "Deduction (UGX)", "Net Pay (UGX)"];
+    const lines = [headers.join(",")].concat(
+      latestPayrollRows.map(function(r) {
+        return [
+          '"' + String(r.name || "").replace(/"/g, '""') + '"',
+          r.days || 0,
+          r.late || 0,
+          r.openShifts || 0,
+          Number(r.hours || 0).toFixed(2),
+          r.rate || 0,
+          r.gross || 0,
+          r.deduction || 0,
+          r.net || 0
+        ].join(",");
+      })
+    );
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Genesis_Net_Payroll.csv";
+    a.click();
+  }
+
+  function runShiftBreakdown() {
+    const staffId = document.getElementById("breakdown-staff-select").value;
+    const startDate = document.getElementById("payroll-start").value;
+    const endDate = document.getElementById("payroll-end").value;
+    const msg = document.getElementById("breakdown-msg");
+
+    callBackend("getStaffShiftBreakdown", { token: adminToken, staffId: staffId, startDate: startDate, endDate: endDate })
+      .then(function(rows) {
+        const tbody = document.getElementById("breakdown-tbody");
+        if (!Array.isArray(rows) || !rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No shifts found for selected range.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(function(r) {
+          return (
+            '<tr>' +
+              '<td>' + escapeHtml(r.date || "") + '</td>' +
+              '<td>' + escapeHtml(r.name || "") + '</td>' +
+              '<td>' + escapeHtml(r.timeIn || "---") + '</td>' +
+              '<td>' + escapeHtml(r.timeOut || "---") + '</td>' +
+              '<td>' + escapeHtml(r.status || "") + '</td>' +
+              '<td>' + Number(r.hours || 0).toFixed(2) + '</td>' +
+              '<td>' + Number(r.rate || 0).toLocaleString() + '</td>' +
+              '<td>' + Number(r.pay || 0).toLocaleString() + '</td>' +
+            '</tr>'
+          );
+        }).join("");
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function handleOverrideLog(e) {
+    e.preventDefault();
+    const msg = document.getElementById("override-msg");
+    callBackend("overrideAttendanceLog", {
+      token: adminToken,
+      overrideData: {
+        staffId: document.getElementById("override-staff-select").value,
+        dateStr: document.getElementById("override-date").value,
+        timeIn: document.getElementById("override-time-in").value,
+        timeOut: document.getElementById("override-time-out").value,
+        status: document.getElementById("override-status").value
+      }
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "Attendance log updated.";
+        refreshStaffRoster();
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function loadSnapshotsViewer() {
+    const dateStr = document.getElementById("snapshot-date").value;
+    const msg = document.getElementById("snapshot-viewer-msg");
+    const gallery = document.getElementById("snapshot-gallery");
+    msg.style.color = "#2b6cb0";
+    msg.textContent = "Loading webcam snapshots...";
+
+    callBackend("getRecentSnapshots", { token: adminToken, dateStr: dateStr })
+      .then(function(items) {
+        if (!Array.isArray(items) || !items.length) {
+          msg.textContent = "No webcam snapshots recorded on " + dateStr + ".";
+          gallery.innerHTML = "";
+          return;
+        }
+        msg.textContent = "";
+        gallery.innerHTML = items.map(function(it) {
+          return (
+            '<div class="snapshot-card">' +
+              '<img src="' + escapeHtml(it.imageUrl) + '" alt="Snapshot" />' +
+              '<div style="font-weight:600; font-size:12px; margin-top:4px;">' + escapeHtml(it.name || "") + '</div>' +
+              '<div style="font-size:11px; color:#64748b;">' + escapeHtml(it.action || "") + ' &bull; ' + escapeHtml(it.time || "") + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function handleSaveSettings(e) {
+    e.preventDefault();
+    const msg = document.getElementById("settings-msg");
+    callBackend("saveAdminSettings", {
+      token: adminToken,
+      settingsData: {
+        schoolName: document.getElementById("cfg-school-name").value.trim(),
+        hourlyRate: Number(document.getElementById("cfg-hourly-rate").value || 0),
+        lateHour: Number(document.getElementById("cfg-late-hour").value || 8),
+        lateMinute: Number(document.getElementById("cfg-late-minute").value || 30),
+        bgImageUrl: document.getElementById("cfg-bg-image-url").value.trim(),
+        newSuperPass: document.getElementById("cfg-new-super-pass").value.trim()
+      }
+    })
+      .then(function(res) {
+        msg.style.color = res && res.success ? "#1b6b2b" : "#c53030";
+        msg.textContent = (res && res.message) || "Settings saved.";
+        if (res && res.success) {
+          loadSettingsAndRoster();
+        }
+      })
+      .catch(function(err) {
+        msg.style.color = "#c53030";
+        msg.textContent = err.message;
+      });
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(function() {});
+    } else {
+      document.exitFullscreen().catch(function() {});
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+</script>
+</body>
+</html>
