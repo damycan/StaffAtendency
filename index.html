@@ -3,1185 +3,1511 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <base target="_top" />
-  <title>Genesis Net Technologies — Staff Attendance &amp; Payroll System</title>
+  <title>Genesis Net Technologies - Staff Attendance Register</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: #f4f6f9;
       margin: 0;
-      padding: 20px;
-      color: #222;
-      position: relative;
+      padding: 18px;
       min-height: 100vh;
-    }
-    body.has-bg-photo { background-color: transparent; }
-    #bg-photo-layer {
-      display: none;
-      position: fixed;
-      inset: 0;
+      background-color: #1e293b;
       background-size: cover;
       background-position: center;
-      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
       z-index: 0;
       pointer-events: none;
     }
-    #bg-tint-layer {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(244, 246, 249, 0.18);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    /* License Activation Screen */
-    #license-gate {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    .shell { position: relative; z-index: 1; width: 100%; max-width: 1140px; }
+    .top-bar {
       display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 2000;
-      padding: 20px;
-    }
-    .license-box {
-      background: #ffffff;
-      width: 420px;
-      max-width: 95vw;
-      padding: 30px;
-      border-radius: 10px;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.35);
-      text-align: center;
-      border-top: 6px solid #1b6b2b;
-    }
-    .license-box h2 {
-      margin: 0 0 6px 0;
-      color: #1b6b2b;
-      font-size: 22px;
-    }
-    .license-box p {
-      color: #4a5568;
-      font-size: 13px;
-      margin: 0 0 18px 0;
-    }
-    .license-input {
-      width: 100%;
-      padding: 12px;
-      font-size: 16px;
-      text-align: center;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      border: 2px solid #cbd5e0;
-      border-radius: 6px;
-      box-sizing: border-box;
-      margin-bottom: 12px;
-      font-weight: 600;
-    }
-    .license-footer {
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 11px;
-      color: #64748b;
-    }
-
-    /* Main App Container (Hidden until licensed) */
-    #main-app-container {
-      display: none;
-    }
-    .container {
-      position: relative;
-      z-index: 2;
-      max-width: 1020px;
-      margin: auto;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(2px);
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    }
-    .header {
-      display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      border-bottom: 2px solid rgba(0,0,0,0.08);
-      padding-bottom: 15px;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .header-center { text-align: center; flex: 1 1 260px; }
-    h1 {
-      margin: 0;
-      font-size: 22px;
-      color: #fff;
-      background-color: #1b6b2b;
+    .clock-box {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid #475569;
       padding: 8px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #e2e8f0;
     }
-    .clock-badge {
-      font-size: 15px;
-      font-weight: bold;
-      color: #1e40af;
-      background: rgba(235, 248, 255, 0.92);
-      padding: 8px 14px;
-      border-radius: 6px;
+    .title-banner {
+      flex: 1;
+      min-width: 260px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 10px 18px;
+      text-align: center;
     }
-    .top-bar {
+    .title-banner h1 { margin: 0; font-size: 1.35rem; color: #ffffff; }
+    .title-banner p { margin: 3px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+    .wotd-banner {
+      background: linear-gradient(90deg, rgba(30, 58, 138, 0.92), rgba(15, 118, 110, 0.92));
+      border: 1px solid #38bdf8;
+      color: #f0f9ff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-top {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-top.active-role { background: #1d4ed8; border-color: #3b82f6; }
+    .btn-top.danger { background: #991b1b; border-color: #dc2626; }
+    .card {
+      background: rgba(248, 250, 252, 0.96);
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+    .license-bar {
       display: flex;
       gap: 10px;
       align-items: center;
-      margin-bottom: 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #475569;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .license-bar input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.88rem;
+    }
+    .search-bar-row {
+      display: flex;
+      gap: 10px;
       flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    .search-box {
-      flex: 1 1 260px;
-      padding: 12px;
-      font-size: 16px;
-      border: 1px solid #cbd5e0;
+    .search-bar-row input {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.94rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f1f5f9; color: #334155; font-weight: 700; }
+    .btn-in { background: #16a34a; color: #ffffff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-out { background: #334155; color: #ffffff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-blue { background: #2563eb; color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-green { background: #15803d; color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-red { background: #dc2626; color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-outline { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; padding: 7px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .role-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 16px; }
+    .sub-tab {
+      padding: 8px 13px;
       border-radius: 6px;
-      box-sizing: border-box;
-      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
     }
-    table {
+    .sub-tab.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .field input, .field select {
       width: 100%;
-      border-collapse: collapse;
-      background: rgba(255, 255, 255, 0.86);
+      padding: 8px 10px;
       border-radius: 6px;
-      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
     }
-    th, td {
-      padding: 11px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 14px;
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-bottom: 10px;
     }
-    th { background: rgba(248, 250, 252, 0.94); color: #334155; font-weight: 600; }
-    .flag-missing {
-      color: #9b2c2c; background: #fff5f5; border: 1px solid #feb2b2;
-      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px;
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; display: none; font-weight: 600; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 16px;
     }
-    .flag-late {
-      color: #975a16; background: #fffff0; border: 1px solid #f6e05e;
-      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px;
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
     }
-    .flag-absent {
-      color: #4a5568; background: #edf2f7; border: 1px solid #cbd5e0;
-      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px;
-    }
-    .flag-spot {
-      color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe;
-      padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 12px; cursor: pointer;
-    }
-    .ded-input { width: 105px; padding: 6px 8px; font-size: 13px; border: 1px solid #cbd5e0; border-radius: 4px; }
-    input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; accent-color: #2b6cb0; }
-    .time-badge {
-      font-weight: bold; color: #2f855a; background: #f0fff4;
-      padding: 4px 8px; border-radius: 4px; border: 1px solid #c6f6d5;
-    }
-    .btn {
-      padding: 9px 14px; font-size: 13px; border: none; border-radius: 5px;
-      cursor: pointer; margin: 2px; font-weight: 600;
-    }
-    .btn-confirm { background: #2b6cb0; color: #fff; }
-    .btn-success { background: #1b6b2b; color: #fff; }
-    .btn-cancel { background: #e2e8f0; color: #334155; }
-    .btn-admin { background: #1a202c; color: #fff; }
-    .btn-dev { background: #0f766e; color: #fff; }
-    .btn-lock { background: #c53030; color: #fff; }
-    .btn-preset { background: #edf2f7; color: #2d3748; border: 1px solid #cbd5e0; }
-    .auth-mode-bar {
-      display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0;
-    }
-    .mode-pill {
-      padding: 6px 10px; font-size: 12px; border-radius: 5px;
-      border: 1px solid #cbd5e0; background: #f8fafc; cursor: pointer; font-weight: 600;
-    }
-    .mode-pill.active { background: #1b6b2b; color: #fff; border-color: #1b6b2b; }
-    .admin-panel {
-      display: none; background: rgba(247, 250, 252, 0.95); border: 1px solid #cbd5e0;
-      border-left: 5px solid #1b6b2b; padding: 18px; border-radius: 8px; margin-bottom: 22px;
-    }
-   
-    .admin-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
-    }
-    .admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
-    .tab-btn {
-      padding: 8px 13px; border: 1px solid #cbd5e0; background: #fff;
-      color: #2d3748; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 13px;
-    }
-   
-    .admin-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px; }
-    .admin-card h4 { margin: 0 0 10px 0; color: #1a365d; }
-    .admin-field {
-      width: 100%; padding: 9px 10px; font-size: 14px; border: 1px solid #cbd5e0;
-      border-radius: 5px; margin-bottom: 10px; box-sizing: border-box;
-    }
-    .payroll-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .payroll-controls input[type="date"] { padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 5px; }
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
-    .snapshot-gallery {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px; margin-top: 12px;
-    }
-    .snapshot-card {
-      border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px;
-      background: #fff; text-align: center;
-    }
-    .snapshot-card img {
-      width: 100%; height: 120px; object-fit: cover;
-      border-radius: 4px; background: #0f172a;
-    }
-    .modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000;
-    }
-    .modal-content {
-      background: #fff; padding: 24px; border-radius: 8px; width: 370px;
-      max-width: 92vw; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-    .pin-input {
-      width: 86%; padding: 10px; font-size: 18px; text-align: center;
-      margin: 10px 0; border: 2px solid #cbd5e0; border-radius: 6px; box-sizing: border-box;
-    }
-    .pass-input {
-      width: 88%; padding: 10px; font-size: 15px; margin: 14px 0;
-      border: 2px solid #cbd5e0; border-radius: 6px; box-sizing: border-box;
-    }
-    .status-msg { margin-top: 10px; font-weight: bold; font-size: 13px; }
-    .link-btn {
-      background: none; border: none; color: #2b6cb0; text-decoration: underline;
-      cursor: pointer; font-size: 12px; margin-top: 8px; font-weight: 600;
-    }
-    .pin-change-box {
-      display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;
-    }
-    .app-footer {
+    footer {
+      position: relative;
+      z-index: 1;
       text-align: center;
-      margin-top: 20px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(0,0,0,0.08);
-      font-size: 12px;
-      color: #4a5568;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 1140px;
     }
+    footer a { color: #38bdf8; text-decoration: underline; }
     @media print {
-      body { background: #fff; padding: 0; }
-      #bg-photo-layer, #bg-tint-layer, .btn, .admin-tabs, .top-bar, #superAdminBtn, #devDashboardBtn, .btn-lock, #license-gate, #dev-panel { display: none !important; }
-      .container { box-shadow: none; max-width: 100%; background: #fff; }
+      .license-bar, .top-actions, .sub-tabs, .preset-row, footer, .overlay { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
     }
   </style>
 </head>
 <body>
-
-<div id="bg-photo-layer"></div>
-<div id="bg-tint-layer"></div>
-
-<!-- 1. LICENSE ACTIVATION GATE -->
-<div id="license-gate">
-  <div class="license-box">
-    <h2>Genesis Net Technologies</h2>
-    <p>Staff Attendance &amp; Payroll System — Software Activation</p>
-    <input type="text" id="license-key-input" class="license-input" placeholder="ENTER LICENSE KEY" autocomplete="off" />
-    <button type="button" id="activate-license-btn" class="btn btn-success" style="width:100%; padding:12px; font-size:15px;" onclick="submitLicenseActivation()">
-      Activate System
-    </button>
-    <div id="license-status-msg" class="status-msg"></div>
-    <div class="license-footer">
-      <strong>Genesis Net Technologies</strong> &bull; <em>Inventing Tomorrow, Today</em><br />
-      Support: +256 746 803012 / +256 789 428752
-    </div>
-  </div>
-</div>
-
-<!-- 2. MAIN ATTENDANCE, ADMIN & DEVELOPER SYSTEM -->
-<div id="main-app-container" class="container">
-  <div class="header">
-    <div id="live-clock-left" class="clock-badge">00:00:00</div>
-
-    <div class="header-center">
-      <h1 id="schoolHeading">Staff Attendance Register</h1>
-      <small id="current-date"></small>
-    </div>
-
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <div id="live-clock-right" class="clock-badge">00:00:00</div>
-      <button type="button" class="btn btn-cancel" onclick="toggleFullScreen()">Full Screen</button>
-      <button type="button" id="superAdminBtn" class="btn btn-admin" onclick="openSuperAdminModal()">
-        Super Admin
-      </button>
-     <!-- <button type="button" id="devDashboardBtn" class="btn btn-dev" onclick="openDevModal()">
-        Developer
-      </button>-->
-    </div>
-  </div>
-
- 
-  <!-- SUPER ADMIN & DEPARTMENT PANELS -->
-  <div id="admin-panel" class="admin-panel">
-    <div class="admin-header">
-      <div>
-        <strong>Super Admin Mode Active</strong>
-        <div id="admin-session-info" style="font-size:13px; color:#4a5568;"></div>
+  <div class="overlay"></div>
+  <div class="shell">
+    <div class="top-bar">
+      <div class="clock-box" id="clock-left">--:--:--</div>
+      <div class="title-banner">
+        <h1 id="org-title">Attendance Register</h1>
+        <p id="date-sub">Loading date...</p>
       </div>
-      <div>
-        <button type="button" class="btn btn-cancel" onclick="window.print()">Print Report</button>
-        <button type="button" class="btn btn-lock" onclick="lockSuperAdmin()">Lock Session</button>
+      <div class="top-actions">
+        <div class="clock-box" id="clock-right">--:--:--</div>
+        <button type="button" class="btn-top" onclick="toggleFullScreen()">Full Screen</button>
+        <button type="button" class="btn-top" id="btn-admin-login" onclick="openRoleLoginModal('ADMIN')">Admin Login</button>
+        <button type="button" class="btn-top" id="btn-it-login" onclick="openRoleLoginModal('IT')">IT Login</button>
+        <button type="button" class="btn-top" id="btn-print" style="display:none;" onclick="window.print()">Print Report</button>
+        <button type="button" class="btn-top danger" id="btn-lock" style="display:none;" onclick="lockDashboard()">Lock Session</button>
       </div>
     </div>
 
-    <div class="admin-tabs">
-      <button type="button" class="tab-btn active" onclick="switchAdminTab('daily-tab', this)">Daily &amp; Absentees</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('staff-tab', this)">Staff &amp; PINs</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('payroll-tab', this)">Payroll &amp; Hours</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('override-tab', this)">Attendance Override</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('snapshots-tab', this); loadSnapshotsViewer();">Snapshots</button>
-      <button type="button" class="tab-btn" onclick="switchAdminTab('settings-tab', this)">Settings &amp; Rates</button>
+    <div id="wotd-banner" class="wotd-banner" style="display:none;"></div>
+
+    <div class="license-bar">
+      <input type="text" id="client-key" placeholder="Enter Organization License Key (e.g. GNT-XXXX-XXXX)" />
+      <button type="button" class="btn-blue" onclick="connectLicense()">Load Register</button>
     </div>
 
-    <div id="daily-tab" class="admin-section active">
-      <div class="admin-card">
-        <h4>Daily Attendance, Late, Missing Sign-Out &amp; Absentees</h4>
-        <div class="payroll-controls">
-          <label>Date: <input type="date" id="daily-report-date" /></label>
-          <select id="daily-filter-select" class="admin-field" style="max-width:210px; margin-bottom:0;" onchange="renderDailyReport()">
-            <option value="ALL">All (Logged + Absent)</option>
-            <option value="LATE">Late Only</option>
-            <option value="MISSING_OUT">Missing Sign-Out Only</option>
-            <option value="ABSENT">Absent Only</option>
-          </select>
-          <button type="button" class="btn btn-confirm" onclick="loadDailyReport()">Load Day Report</button>
+    <div id="kiosk-view" class="card">
+      <div class="search-bar-row">
+        <input type="text" id="staff-search" placeholder="Search your name or department (Admin, IT, HR, etc.)" oninput="renderKioskStaff()" />
+      </div>
+      <div id="cam-status" style="font-size:0.78rem; color:#475569; margin-bottom:10px;">Camera: Controlled via IT System Settings / Sheet</div>
+
+      <video id="cam-video" autoplay playsinline muted style="display:none;"></video>
+      <canvas id="cam-canvas" width="320" height="240" style="display:none;"></canvas>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff Name</th>
+              <th>Department</th>
+              <th>Sign In</th>
+              <th>Sign Out</th>
+            </tr>
+          </thead>
+          <tbody id="kiosk-tbody">
+            <tr><td colspan="4" style="color:#64748b;">Enter your Organization License Key above and click Load Register.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="kiosk-msg" class="msg"></div>
+    </div>
+
+    <div id="dashboard-view" class="card" style="display:none;">
+      <div class="role-bar">
+        <div>
+          <strong id="session-user-badge" style="color:#1e3a8a;">Logged in</strong>
+          <div style="font-size:0.78rem; color:#475569;">Session active (auto-locks after 10m idle)</div>
         </div>
-        <div id="daily-report-msg" class="status-msg"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Staff</th>
-                <th>Department</th>
-                <th>Time In</th>
-                <th>Time Out</th>
-                <th>Status / Flag</th>
-                <th>Hours</th>
-                <th>Audit</th>
-              </tr>
-            </thead>
-            <tbody id="daily-report-tbody">
-              <tr><td colspan="7" style="text-align:center;">Choose a date and click Load Day Report.</td></tr>
-            </tbody>
-          </table>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline" onclick="openChangePassModal()">Change My Password</button>
+          <button type="button" class="btn-outline" onclick="refreshDashboard()">Refresh Data</button>
         </div>
       </div>
-    </div>
 
-    <div id="staff-tab" class="admin-section">
-      <div class="admin-grid">
-        <div class="admin-card">
-          <h4>Add Staff Member</h4>
-          <form id="add-staff-form" onsubmit="handleAddStaff(event)">
-            <input type="text" id="new-staff-id" class="admin-field" placeholder="Staff ID (e.g. STF012)" required />
-            <input type="text" id="new-staff-name" class="admin-field" placeholder="Full Name" required />
-            <input type="text" id="new-staff-dept" class="admin-field" placeholder="Department (e.g. IT, Admin, HR)" required />
-            <input type="password" id="new-staff-pin" class="admin-field" maxlength="4" pattern="\d{4}" placeholder="4-Digit PIN" required />
-            <input type="number" id="new-staff-rate" class="admin-field" min="0" step="50" placeholder="Custom Rate UGX/hr (optional)" />
-            <input type="text" id="new-staff-card" class="admin-field" placeholder="RFID / NFC Card UID (optional)" />
-            <input type="text" id="new-staff-bio" class="admin-field" placeholder="Fingerprint / Biometric ID (optional)" />
-            <button type="submit" id="add-staff-btn" class="btn btn-confirm">Add Staff</button>
-          </form>
-          <div id="add-staff-msg" class="status-msg"></div>
-        </div>
-
-        <div class="admin-card">
-          <h4>Reset Staff PIN</h4>
-          <form id="reset-pin-form" onsubmit="handleResetPin(event)">
-            <select id="reset-staff-select" class="admin-field" required>
-              <option value="">Select staff member...</option>
-            </select>
-            <input type="password" id="reset-new-pin" class="admin-field" maxlength="4" pattern="\d{4}" placeholder="New 4-Digit PIN" required />
-            <button type="submit" id="reset-pin-btn" class="btn btn-confirm">Reset PIN</button>
-          </form>
-          <div id="reset-pin-msg" class="status-msg"></div>
-        </div>
-
-        <div class="admin-card">
-          <h4>Activate / Deactivate &amp; Edit Staff</h4>
-          <form id="status-staff-form" onsubmit="handleUpdateStaffStatus(event)">
-            <select id="status-staff-select" class="admin-field" required>
-              <option value="">Select staff member...</option>
-            </select>
-            <input type="text" id="edit-staff-name" class="admin-field" placeholder="Update Name (optional)" />
-            <input type="text" id="edit-staff-dept" class="admin-field" placeholder="Update Department (optional)" />
-            <input type="number" id="edit-staff-rate" class="admin-field" min="0" step="50" placeholder="Update Rate UGX/hr (optional)" />
-            <input type="text" id="edit-staff-card" class="admin-field" placeholder="Update RFID / NFC Card UID (optional)" />
-            <input type="text" id="edit-staff-bio" class="admin-field" placeholder="Update Fingerprint / Biometric ID (optional)" />
-            <select id="staff-status-select" class="admin-field">
-              <option value="Active">Active (Shown on Kiosk)</option>
-              <option value="Inactive">Inactive (Hidden from Kiosk)</option>
-            </select>
-            <button type="submit" id="status-staff-btn" class="btn btn-success">Update Staff</button>
-          </form>
-          <div id="status-staff-msg" class="status-msg"></div>
-        </div>
+      <div class="sub-tabs" id="dash-tabs">
+        <button type="button" class="sub-tab active" data-tab="daily" onclick="switchDashTab('daily', this)">Daily &amp; Absentees</button>
+        <button type="button" class="sub-tab" data-tab="staff" onclick="switchDashTab('staff', this)">Staff, PINs &amp; Fingerprint</button>
+        <button type="button" class="sub-tab" data-tab="payroll" onclick="switchDashTab('payroll', this)">Payroll &amp; Excel (.xlsx)</button>
+        <button type="button" class="sub-tab" data-tab="override" onclick="switchDashTab('override', this)">Attendance Override</button>
+        <button type="button" class="sub-tab" data-tab="wotd" onclick="switchDashTab('wotd', this)">Word of the Day</button>
+        <button type="button" class="sub-tab" data-tab="access" onclick="switchDashTab('access', this)">IT &amp; Access Rights</button>
+        <button type="button" class="sub-tab" data-tab="snapshots" onclick="switchDashTab('snapshots', this)">Snapshots &amp; Sheet View</button>
+        <button type="button" class="sub-tab" data-tab="itsettings" onclick="switchDashTab('itsettings', this)">IT System Settings</button>
       </div>
-    </div>
 
-    <div id="payroll-tab" class="admin-section">
-      <div class="admin-card">
+      <div id="dash-msg" class="msg"></div>
+
+      <div id="panel-daily">
+        <h4>Today's Attendance (<span id="daily-date-lbl"></span>)</h4>
+        <table>
+          <thead><tr><th>Staff ID</th><th>Name</th><th>Department</th><th>Sign In</th><th>Sign Out</th><th>Status</th></tr></thead>
+          <tbody id="tbl-daily"></tbody>
+        </table>
+        <h4 style="margin-top:18px; color:#b91c1c;">Absentees Today</h4>
+        <table>
+          <thead><tr><th>Staff ID</th><th>Name</th><th>Department</th></tr></thead>
+          <tbody id="tbl-absentees"></tbody>
+        </table>
+      </div>
+
+      <div id="panel-staff" style="display:none;">
+        <h4>Register Staff Member (PIN 4-10 Chars, RFID &amp; Fingerprint Enrollment)</h4>
+        <div class="grid-3">
+          <div class="field"><label>Staff ID</label><input type="text" id="new-sid" placeholder="STF-001" /></div>
+          <div class="field"><label>Full Name</label><input type="text" id="new-sname" placeholder="Full Name" /></div>
+          <div class="field"><label>Department</label><input type="text" id="new-sdept" placeholder="Admin / IT / HR" /></div>
+          <div class="field"><label>Staff PIN (4-10 chars)</label><input type="text" id="new-spin" maxlength="10" placeholder="4 to 10 characters" /></div>
+          <div class="field"><label>Hourly Rate (UGX)</label><input type="number" id="new-srate" placeholder="5000" /></div>
+          <div class="field">
+            <label>Fingerprint Template / Biometric ID</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="new-sfp" placeholder="Scan or enter ID" />
+              <button type="button" class="btn-outline" onclick="enrollFingerprint()">Scan Fingerprint</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-blue" onclick="addNewStaff()">Register Staff</button>
+
+        <h4 style="margin-top:18px;">Staff Directory</h4>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>PIN</th><th>Fingerprint ID</th><th>Rate (UGX)</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="tbl-staff"></tbody>
+        </table>
+      </div>
+
+      <div id="panel-payroll" style="display:none;">
         <h4>Hours Worked, Advances/Deductions &amp; Net Pay Calculator</h4>
-        <div class="payroll-controls">
-          <button type="button" class="btn btn-preset" onclick="applyDatePreset('thisWeek')">This Week</button>
-          <button type="button" class="btn btn-preset" onclick="applyDatePreset('last7')">Last 7 Days</button>
-          <button type="button" class="btn btn-preset" onclick="applyDatePreset('thisMonth')">This Month</button>
-          <button type="button" class="btn btn-preset" onclick="applyDatePreset('lastMonth')">Last Month</button>
+        <div class="preset-row">
+          <button type="button" class="btn-outline" onclick="setDatePreset('week')">This Week</button>
+          <button type="button" class="btn-outline" onclick="setDatePreset('7days')">Last 7 Days</button>
+          <button type="button" class="btn-outline" onclick="setDatePreset('month')">This Month</button>
+          <button type="button" class="btn-outline" onclick="setDatePreset('lastmonth')">Last Month</button>
+          <label style="font-size:0.82rem;">From: <input type="date" id="pay-from" /></label>
+          <label style="font-size:0.82rem;">To: <input type="date" id="pay-to" /></label>
+          <button type="button" class="btn-blue" onclick="refreshDashboard()">Calculate Pay</button>
+          <button type="button" class="btn-green" onclick="savePayrollToSheet()">Save to Salary Sheet</button>
+          <button type="button" class="btn-blue" onclick="exportRealExcelWorkbook()">Download Excel (.xlsx)</button>
         </div>
-        <div class="payroll-controls">
-          <label>From: <input type="date" id="payroll-start" /></label>
-          <label>To: <input type="date" id="payroll-end" /></label>
-          <button type="button" class="btn btn-confirm" onclick="runPayrollReport(false)">Calculate Pay</button>
-          <button type="button" class="btn btn-success" onclick="runPayrollReport(true)">Save to Salary Sheet</button>
-          <button type="button" class="btn btn-cancel" onclick="exportPayrollCsv()">Export CSV</button>
-        </div>
-        <div id="payroll-msg" class="status-msg"></div>
-        <div class="table-wrap">
+
+        <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Staff</th>
-                <th>Days</th>
-                <th>Late</th>
-                <th>Open Shifts</th>
-                <th>Hours</th>
-                <th>Rate (UGX)</th>
-                <th>Gross (UGX)</th>
-                <th>Deduction (UGX)</th>
-                <th>Net Pay (UGX)</th>
+                <th>Staff</th><th>Days</th><th>Late</th><th>Open Shifts</th><th>Hours</th><th>Rate (UGX)</th><th>Gross (UGX)</th><th>Deduction (UGX)</th><th>Net Pay (UGX)</th>
               </tr>
             </thead>
-            <tbody id="payroll-tbody">
-              <tr><td colspan="9" style="text-align:center;">Select a date range and click Calculate Pay.</td></tr>
-            </tbody>
+            <tbody id="tbl-payroll"></tbody>
           </table>
         </div>
-      </div>
 
-      <div class="admin-card" style="margin-top:16px;">
-        <h4>Per-Staff Shift Breakdown</h4>
-        <div class="payroll-controls">
-          <select id="breakdown-staff-select" class="admin-field" style="max-width:260px; margin-bottom:0;">
-            <option value="">All Staff (With Per-Staff Subtotals)</option>
+        <h4 style="margin-top:18px;">Per-Staff Shift Breakdown</h4>
+        <div class="preset-row">
+          <select id="shift-staff-filter" style="padding:7px 10px; border-radius:6px; border:1px solid #cbd5e1;">
+            <option value="ALL">All Staff (With Per-Staff Subtotals)</option>
           </select>
-          <button type="button" class="btn btn-confirm" onclick="runShiftBreakdown()">Show Shift Breakdown</button>
+          <button type="button" class="btn-blue" onclick="renderShiftBreakdown()">Show Shift Breakdown</button>
         </div>
-        <div id="breakdown-msg" class="status-msg"></div>
-        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Staff ID</th><th>Staff Name</th><th>Sign In</th><th>Sign Out</th><th>Hours</th></tr></thead>
+          <tbody id="tbl-shifts"></tbody>
+        </table>
+      </div>
+
+      <div id="panel-override" style="display:none;">
+        <h4>Manual Attendance Override</h4>
+        <div class="grid-3">
+          <div class="field"><label>Staff Member</label><select id="ov-staff"></select></div>
+          <div class="field"><label>Date</label><input type="date" id="ov-date" /></div>
+          <div class="field"><label>Time</label><input type="time" id="ov-time" step="1" /></div>
+          <div class="field">
+            <label>Action</label>
+            <select id="ov-action"><option value="SIGN_IN">Sign In</option><option value="SIGN_OUT">Sign Out</option></select>
+          </div>
+          <div class="field"><label>Reason</label><input type="text" id="ov-reason" placeholder="Reason for override" /></div>
+        </div>
+        <button type="button" class="btn-blue" onclick="recordManualOverride()">Save Override</button>
+      </div>
+
+      <div id="panel-wotd" style="display:none;">
+        <h4>Word of the Day / Daily Staff Notice (Shown on Login Screen)</h4>
+        <div class="field">
+          <label>Message / Word of the Day</label>
+          <input type="text" id="set-wotd" placeholder="Type today's announcement or motivational quote..." />
+        </div>
+        <button type="button" class="btn-green" onclick="updateWordOfDay()">Publish to Login Screen</button>
+      </div>
+
+      <div id="panel-access" style="display:none;">
+        <h4>Assign IT System Admin or Delegate Dashboard Rights</h4>
+        <p style="font-size:0.82rem; color:#475569;">Admin assigns IT access here; once created, the IT System Admin logs in alone, sets their own password (4-10 chars), and can manage technical settings and staff credentials.</p>
+        <div class="grid-2">
+          <div class="field"><label>Dashboard User ID (Login Username)</label><input type="text" id="usr-id" placeholder="e.g. it_admin" /></div>
+          <div class="field"><label>Full Name</label><input type="text" id="usr-name" placeholder="e.g. John Doe (IT)" /></div>
+          <div class="field">
+            <label>Assigned Role</label>
+            <select id="usr-role">
+              <option value="IT">IT System Admin</option>
+              <option value="HR">HR / Operations Delegate</option>
+              <option value="ADMIN">Co-Administrator</option>
+            </select>
+          </div>
+          <div class="field"><label>Initial Password (4-10 chars)</label><input type="text" id="usr-pass" maxlength="10" placeholder="4 to 10 characters" /></div>
+        </div>
+        <button type="button" class="btn-blue" onclick="createDelegatedAccount()">Create Account &amp; Grant Rights</button>
+
+        <h4 style="margin-top:18px;">Authorized Dashboard Users</h4>
+        <table>
+          <thead><tr><th>User ID</th><th>Full Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="tbl-users"></tbody>
+        </table>
+      </div>
+
+      <div id="panel-snapshots" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h4 style="margin:0;">Live Sheet &amp; Verification Snapshots</h4>
+          <button type="button" class="btn-green" onclick="exportRealExcelWorkbook()">Export Full Excel Workbook (.xlsx)</button>
+        </div>
+        <div style="overflow-x:auto; margin-top:10px;">
           <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Staff</th>
-                <th>Time In</th>
-                <th>Time Out</th>
-                <th>Status</th>
-                <th>Hours</th>
-                <th>Rate (UGX)</th>
-                <th>Pay (UGX)</th>
-              </tr>
-            </thead>
-            <tbody id="breakdown-tbody">
-              <tr><td colspan="8" style="text-align:center;">Choose a staff member or leave on All Staff, then click Show Shift Breakdown.</td></tr>
-            </tbody>
+            <thead><tr><th>Date</th><th>Time</th><th>Staff ID</th><th>Name</th><th>Action</th><th>Method</th><th>Snapshot / Notes</th></tr></thead>
+            <tbody id="tbl-snapshots"></tbody>
           </table>
         </div>
       </div>
-    </div>
 
-    <div id="override-tab" class="admin-section">
-      <div class="admin-card">
-        <h4>Manual Attendance Correction / Fix Missed Sign-Out</h4>
-        <form id="override-form" onsubmit="handleOverrideLog(event)">
-          <div class="admin-grid">
-            <select id="override-staff-select" class="admin-field" required>
-              <option value="">Select staff member...</option>
-            </select>
-            <input type="date" id="override-date" class="admin-field" required />
-            <input type="time" id="override-time-in" class="admin-field" />
-            <input type="time" id="override-time-out" class="admin-field" />
-            <select id="override-status" class="admin-field">
-              <option value="On Time">On Time</option>
-              <option value="Late">Late</option>
-              <option value="Excused">Excused</option>
-            </select>
-          </div>
-          <button type="submit" id="override-btn" class="btn btn-confirm">Save Attendance Fix</button>
-        </form>
-        <div id="override-msg" class="status-msg"></div>
-      </div>
-    </div>
-
-    <div id="snapshots-tab" class="admin-section">
-      <div class="admin-card">
-        <h4>Webcam Sign-In / Sign-Out Snapshots</h4>
-        <div class="payroll-controls">
-          <label>Date: <input type="date" id="snapshot-date" /></label>
-          <button type="button" class="btn btn-confirm" onclick="loadSnapshotsViewer()">Load Snapshots</button>
+      <div id="panel-itsettings" style="display:none;">
+        <h4>IT System Admin Configuration &amp; Maintenance</h4>
+        <div class="grid-3">
+          <div class="field"><label>Organization Title</label><input type="text" id="it-org" /></div>
+          <div class="field"><label>Late Hour (0-23)</label><input type="number" id="it-lh" min="0" max="23" /></div>
+          <div class="field"><label>Late Minute (0-59)</label><input type="number" id="it-lm" min="0" max="59" /></div>
         </div>
-        <div id="snapshot-viewer-msg" class="status-msg"></div>
-        <div id="snapshot-gallery" class="snapshot-gallery"></div>
-      </div>
-    </div>
 
-    <div id="settings-tab" class="admin-section">
-      <div class="admin-card">
-        <h4>Kiosk, Background Photo &amp; Default Pay Rate Settings</h4>
-        <form id="settings-form" onsubmit="handleSaveSettings(event)">
-          <div class="admin-grid">
-            <div>
-              <label>School / Organization Name</label>
-              <input type="text" id="cfg-school-name" class="admin-field" required />
-            </div>
-            <div>
-              <label>Default Hourly Pay Rate (UGX)</label>
-              <input type="number" id="cfg-hourly-rate" class="admin-field" min="0" step="50" required />
-            </div>
-            <div>
-              <label>Late Threshold Hour (0–23)</label>
-              <input type="number" id="cfg-late-hour" class="admin-field" min="0" max="23" required />
-            </div>
-            <div>
-              <label>Late Threshold Minute (0–59)</label>
-              <input type="number" id="cfg-late-minute" class="admin-field" min="0" max="59" required />
-            </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Camera Verification Capture (AdminConfig: CAMERA_ENABLED)</strong>
+            <div id="it-cam-status-lbl" style="font-size:0.78rem; color:#475569;">Status: Active</div>
           </div>
-          <label>Organization Background Image URL or Base64 data:image/ (leave blank for default background)</label>
-          <input type="text" id="cfg-bg-image-url" class="admin-field" placeholder="https://example.com/campus.jpg or data:image/jpeg;base64,..." />
-          <label>Rotate Super Admin Password (optional, min 6 chars)</label>
-          <input type="password" id="cfg-new-super-pass" class="admin-field" minlength="6" placeholder="Leave blank to keep current password" />
-          <button type="submit" id="save-settings-btn" class="btn btn-success">Save Settings</button>
-        </form>
-        <div id="settings-msg" class="status-msg"></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="it-cam-enabled" checked onchange="syncCameraToggleLabel()" />
+            <button type="button" class="btn-outline" id="btn-toggle-cam" onclick="toggleCameraSettingBtn()">Deactivate Camera</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Show Login Verification Method on User Interface</strong>
+            <div style="font-size:0.78rem; color:#475569;">Show or hide the PIN / RFID / Fingerprint method selector in the attendance pop-up.</div>
+          </div>
+          <input type="checkbox" id="it-show-method" checked />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Voice Announcements on Kiosk Login</strong>
+            <div id="it-voice-status-lbl" style="font-size:0.78rem; color:#475569;">Status: Active</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="it-voice-enabled" checked onchange="syncVoiceToggleLabel()" />
+            <button type="button" class="btn-outline" id="btn-toggle-voice" onclick="toggleVoiceSettingBtn()">Deactivate Voice</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Custom Login Voice Message (Use {firstName} or {name})</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="it-voice-msg" style="flex:1; min-width:220px;" placeholder="Thank {firstName}" />
+            <button type="button" class="btn-outline" onclick="previewCustomVoiceMsg()">Test Voice</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Background Photo URL (Paste Image URL)</label>
+            <input type="text" id="it-bg-url" placeholder="https://example.com/bg.jpg" oninput="applyBackground(this.value)" />
+          </div>
+          <div class="field">
+            <label>Or Upload Background Photo</label>
+            <input type="file" accept="image/*" onchange="handleBgUpload(this)" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-green" onclick="saveItSettings()">Save IT System Settings</button>
+
+        <div style="margin-top:24px; padding:14px; border:1px solid #fecaca; background:#fef2f2; border-radius:8px;">
+          <strong style="color:#991b1b;">Demo Data Cleanup (Post-Testing Reset)</strong>
+          <p style="font-size:0.8rem; color:#7f1d1d; margin:6px 0 10px;">Clear test attendance logs and salary records after running a client demo.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-red" onclick="clearDemoRecords(false)">Clear Attendance &amp; Payroll Logs Only</button>
+            <button type="button" class="btn-outline" onclick="clearDemoRecords(true)">Clear Logs + Demo Staff</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- EMPLOYEE KIOSK REGISTER -->
-  <div class="top-bar">
-    <input type="text" id="search" class="search-box" placeholder="Search your name or department (Admin, IT, HR, etc.)..." onkeyup="filterStaff()" />
-    <button type="button" class="btn btn-cancel" onclick="clearSearch()">Clear</button>
+  <!-- STAFF SIGN IN / SIGN OUT POP-UP MODAL (WITH LOGIN-TIME PIN UPDATE PROMPT) -->
+  <div id="clock-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="clock-modal-title" style="margin-top:0;">Verify Attendance</h3>
+      <p id="clock-modal-sub" style="font-size:0.86rem; color:#475569;"></p>
+
+      <div id="clock-auth-fields">
+        <div class="field" id="modal-method-wrap">
+          <label>Verification Method</label>
+          <select id="modal-method" onchange="toggleModalMethodUI()">
+            <option value="PIN">Staff PIN</option>
+            <option value="FINGERPRINT">Fingerprint Scan</option>
+            <option value="RFID">RFID Card UID</option>
+          </select>
+        </div>
+        <div class="field" id="modal-pin-wrap">
+          <label id="modal-cred-lbl">Enter Staff PIN</label>
+          <input type="password" id="modal-cred-input" maxlength="10" placeholder="Enter PIN" />
+        </div>
+        <div id="modal-fp-wrap" style="display:none; margin-bottom:12px;">
+          <button type="button" class="btn-blue" style="width:100%;" onclick="scanFingerprintForLogin()">Scan Fingerprint Now</button>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+          <button type="button" class="btn-outline" onclick="toggleStaffLoginPinUpdate(true)">Update PIN</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-outline" onclick="closeClockModal()">Cancel</button>
+            <button type="button" class="btn-green" id="modal-submit-btn" onclick="submitClockModal()">Confirm</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="staff-login-pin-box" style="display:none; border-top:1px solid #e2e8f0; padding-top:12px; margin-top:10px;">
+        <strong id="staff-pin-prompt-title" style="display:block; margin-bottom:6px; color:#1e3a8a;">Update Your PIN (4-10 characters)</strong>
+        <div class="field">
+          <label>Current PIN</label>
+          <input type="password" id="login-pin-old" maxlength="10" placeholder="Enter current PIN" />
+        </div>
+        <div class="field">
+          <label>New PIN (4-10 characters)</label>
+          <input type="password" id="login-pin-new" maxlength="10" placeholder="4 to 10 characters" />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="btn-outline" onclick="toggleStaffLoginPinUpdate(false)">Back</button>
+          <button type="button" class="btn-blue" onclick="saveStaffPinAtLogin()">Save New PIN</button>
+        </div>
+      </div>
+
+      <div id="clock-modal-msg" class="msg"></div>
+    </div>
   </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Staff Name</th>
-        <th>Department</th>
-        <th style="text-align:center;">Sign In</th>
-        <th style="text-align:center;">Sign Out</th>
-      </tr>
-    </thead>
-    <tbody id="staff-list">
-      <tr><td colspan="4" style="text-align:center;">Loading staff roster...</td></tr>
-    </tbody>
-  </table>
-
-  <div class="app-footer">
-    <strong>Genesis Net Technologies</strong> &bull; <em>Inventing Tomorrow, Today</em> &bull; Support: +256 746 803012 / +256 789 428752
+  <!-- SINGLE-ACCOUNT ADMIN OR IT SIGN IN MODAL -->
+  <div id="dash-login-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="dash-login-title" style="margin-top:0;">Dashboard Sign In</h3>
+      <p id="dash-login-sub" style="font-size:0.82rem; color:#475569;">Sign in alone with one account at a time using only that account's User ID and password.</p>
+      <div class="field">
+        <label id="login-uid-lbl">User ID</label>
+        <input type="text" id="login-uid" placeholder="Enter User ID" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" maxlength="10" placeholder="Enter password" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-outline" onclick="closeDashLoginModal()">Cancel</button>
+        <button type="button" class="btn-blue" id="btn-do-dash-login" onclick="signInDashboard()">Sign In</button>
+      </div>
+      <div id="dash-login-msg" class="msg"></div>
+    </div>
   </div>
-</div>
 
-<canvas id="silent-cam-canvas" width="240" height="180" style="display:none;"></canvas>
-
-<!-- STAFF VERIFICATION MODAL -->
-<div id="pin-modal" class="modal">
-  <div class="modal-content">
-    <h3 id="modal-title">Verify Identity</h3>
-    <p id="modal-subtitle" style="color:#666; font-size:13px; margin:4px 0;"></p>
-
-    <div style="margin:8px auto; width:140px; height:105px; border-radius:6px; overflow:hidden; background:#0f172a; border:1px solid #cbd5e0;">
-      <video id="silent-cam-video" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+  <!-- CHANGE OWN PASSWORD MODAL (ADMIN / IT / DELEGATED, 4-10 CHARS) -->
+  <div id="pass-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">Update Dashboard Password</h3>
+      <p style="font-size:0.82rem; color:#475569;">Enter your current password and a new password (4 to 10 characters).</p>
+      <div class="field">
+        <label>Current Password</label>
+        <input type="password" id="current-private-pass" maxlength="10" placeholder="Enter current password" />
+      </div>
+      <div class="field">
+        <label>New Password (4-10 characters)</label>
+        <input type="password" id="new-private-pass" maxlength="10" placeholder="4 to 10 characters" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-outline" onclick="closeChangePassModal()">Close</button>
+        <button type="button" class="btn-green" onclick="saveNewPrivatePassword()">Save Password</button>
+      </div>
+      <div id="pass-modal-msg" class="msg"></div>
     </div>
-    <div id="cam-status-hint" style="font-size:11px; color:#64748b; margin-bottom:6px;">Starting camera...</div>
-
-    <div class="auth-mode-bar">
-      <button type="button" id="mode-pin" class="mode-pill active" onclick="setAuthMode('PIN')">4-Digit PIN</button>
-      <button type="button" id="mode-rfid" class="mode-pill" onclick="setAuthMode('RFID')">RFID / NFC Card</button>
-      <button type="button" id="mode-bio" class="mode-pill" onclick="setAuthMode('BIOMETRIC')">Fingerprint</button>
-    </div>
-
-    <div id="auth-field-pin">
-      <input type="password" id="pin-input" class="pin-input" style="letter-spacing:5px;" maxlength="4" placeholder="••••" />
-    </div>
-
-    <div id="auth-field-rfid" style="display:none;">
-      <input type="text" id="rfid-input" class="pin-input" style="font-size:15px;" placeholder="Tap card on USB reader..." />
-      <small style="color:#64748b;">USB RFID readers type the card UID automatically.</small>
-    </div>
-
-    <div id="auth-field-bio" style="display:none;">
-      <button type="button" class="btn btn-preset" onclick="triggerUsbFingerprintScan()">Scan USB Fingerprint</button>
-      <input type="text" id="bio-id-input" class="pin-input" style="font-size:14px;" placeholder="Scanner ID / Fallback PIN" />
-    </div>
-
-    <div style="margin-top:8px;">
-      <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
-      <button type="button" class="btn btn-confirm" id="confirm-btn" onclick="submitAttendance()">Confirm</button>
-    </div>
-
-    <button type="button" class="link-btn" onclick="togglePinChangeBox()">Change My PIN</button>
-    <div id="pin-change-box" class="pin-change-box">
-      <input type="password" id="old-pin-input" class="pin-input" style="font-size:15px; margin:5px 0;" maxlength="4" placeholder="Current PIN" />
-      <input type="password" id="new-pin-input" class="pin-input" style="font-size:15px; margin:5px 0;" maxlength="4" placeholder="New 4-Digit PIN" />
-      <button type="button" class="btn btn-success" onclick="submitOwnPinChange()">Save New PIN</button>
-    </div>
-    <div id="status-msg" class="status-msg"></div>
   </div>
-</div>
 
-<!-- SUPER ADMIN LOCK MODAL -->
-<div id="super-admin-modal" class="modal">
-  <div class="modal-content">
-    <h3>Super Admin Lock</h3>
-    <p style="color:#666; font-size:14px;">Enter the Super Admin password to unlock controls.</p>
-    <input type="password" id="super-admin-pass-input" class="pass-input" placeholder="Super Admin Password" />
-    <div>
-      <button type="button" class="btn btn-cancel" onclick="closeSuperAdminModal()">Cancel</button>
-      <button type="button" class="btn btn-confirm" id="super-admin-submit-btn" onclick="submitSuperAdminLogin()">Unlock</button>
+  <!-- DEVELOPER-TRIGGERED LICENSE EXPIRATION POP-UP -->
+  <div id="expiry-modal" class="modal-backdrop">
+    <div class="modal-box" style="border-top:6px solid #dc2626;">
+      <h3 style="margin-top:0; color:#b91c1c;">License Expiration Notice</h3>
+      <p id="expiry-modal-text" style="font-size:0.9rem; color:#1e293b;"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <a id="expiry-renew-link" href="https://wa.me/256746803012" target="_blank" class="btn-blue" style="text-decoration:none;">Contact Genesis Net</a>
+        <button type="button" class="btn-outline" onclick="document.getElementById('expiry-modal').style.display='none'">Acknowledge</button>
+      </div>
     </div>
-    <div id="super-admin-msg" class="status-msg"></div>
   </div>
-</div>
 
-<script>
-  window.genesisCaptureFingerprint = async function () {
-    const BRIDGE_URL = "http://127.0.0.1:8765/scan";
-    const resp = await fetch(BRIDGE_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ timeoutMs: 10000 })
-    });
-    if (!resp.ok) {
-      throw new Error("Local fingerprint bridge HTTP " + resp.status);
-    }
-    const data = await resp.json();
-    if (!data || !data.success || !data.biometricId) {
-      return "";
-    }
-    return String(data.biometricId).trim();
-  };
+  <footer>
+    Powered by: <strong>Genesis Net Technologies</strong> &bull; Inventing Tomorrow, Today &bull; Support: +256 746 803012 / +256 789 428752 &bull;
+    <sub>© 2026 Genesis Net Technologies • Inventing Tomorrow, Today • All rights reserved.</sub>
+    <a id="consult-link" href="https://wa.me/256746803012?text=Hello%20Genesis%20Net%20Technologies%2C%20I%20would%20like%20a%20system%20consultation." target="_blank">System Consultation &amp; Contact Form</a>
+  </footer>
 
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQoZ5kkJRU1K09_YXtP2eAKHqLo34GP7YmDzkTOnnWBTTuf5K_NZV9cW0MunZp_VExMw/exec";
-  const IDLE_LOCKOUT_MS = 10 * 60 * 1000;
-  const LICENSE_STORAGE_KEY = "gnt_activated_license_key";
+  <script>
+    const BACKEND_EXEC_URL = 'https://script.google.com/macros/s/AKfycbw-ER4Z_EHtjFGMIISyhZNHnv6BB_99mBTOt7h3_2EOQOWOyklFKWK0d5kHbkEy98Yuow/exec';
 
-  let allStaff = [];
-  let currentSettings = {};
-  let latestPayrollRows = [];
-  let latestDailyData = { records: [], absentees: [] };
-  let spotCheckIds = new Set();
-  let selectedStaffId = null;
-  let selectedAction = null;
-  let currentAuthMode = "PIN";
-  let idleTimerId = null;
-  let camStream = null;
-  let isSubmittingAttendance = false;
-  let adminToken = "";
-  let devToken = "";
+    let kioskStaffList = [];
+    let showAuthMethodFlag = true;
+    let cameraEnabledFlag = true;
+    let voiceEnabledFlag = true;
+    let customVoiceLoginTemplate = 'Thank {firstName}';
+    let pendingClock = { staffId: '', staffName: '', action: '', fingerprintId: '' };
+    let sessionAuth = { userId: '', password: '', role: '', fullName: '' };
+    let dashDataCache = null;
+    let cameraReady = false;
+    let cameraStarting = false;
+    let idleTimer = null;
+    let loginModeHint = 'ADMIN';
 
-  function callBackend(action, params) {
-    const safeParams = params || {};
-    const hasScriptRun = typeof google !== "undefined" && google.script && google.script.run;
+    const ADMIN_TABS = ['daily', 'payroll', 'override', 'wotd', 'access', 'snapshots'];
+    const IT_TABS = ['daily', 'staff', 'wotd', 'snapshots', 'itsettings'];
 
-    if (hasScriptRun && !APPS_SCRIPT_URL) {
-      return new Promise(function(resolve, reject) {
-        try {
-          const runner = google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject);
-
-          if (action === "verifyLicenseKey") {
-            runner.verifyLicenseKey(safeParams.licenseKey);
-          } else if (action === "getKioskSettings") {
-            runner.getKioskSettings();
-          } else if (action === "getStaffDashboard") {
-            runner.getStaffDashboard();
-          } else if (action === "recordAttendance") {
-            runner.recordAttendance(safeParams.staffId, safeParams.pin, safeParams.attendanceAction, safeParams.snapshotDataUrl, safeParams.authMeta);
-          } else if (action === "changeOwnPin") {
-            runner.changeOwnPin(safeParams.staffId, safeParams.currentPin, safeParams.newPin);
-          } else if (action === "verifySuperAdmin") {
-            runner.verifySuperAdmin(safeParams.password);
-          } else if (action === "verifyDeveloperAdmin") {
-            runner.verifyDeveloperAdmin(safeParams.password);
-          } else if (action === "getClientsList") {
-            runner.getClientsList(safeParams.devToken);
-          } else if (action === "assignClientLicense") {
-            runner.assignClientLicense(safeParams.devToken, safeParams.clientData);
-          } else if (action === "resetDeveloperLicenseKey") {
-            runner.resetDeveloperLicenseKey(safeParams.devToken, safeParams.newLicenseKey, safeParams.clearOnly);
-          } else if (action === "addStaffMember") {
-            runner.addStaffMember(safeParams.token, safeParams.staffId, safeParams.name, safeParams.department, safeParams.pin, safeParams.hourlyRate, safeParams.cardUid, safeParams.biometricId);
-          } else if (action === "resetStaffPin") {
-            runner.resetStaffPin(safeParams.token, safeParams.staffId, safeParams.newPin);
-          } else if (action === "updateStaffStatusOrDetails") {
-            runner.updateStaffStatusOrDetails(safeParams.token, safeParams.staffId, safeParams.status, safeParams.name, safeParams.department, safeParams.hourlyRate, safeParams.cardUid, safeParams.biometricId);
-          } else if (action === "overrideAttendanceLog") {
-            runner.overrideAttendanceLog(safeParams.token, safeParams.overrideData);
-          } else if (action === "getDailyAttendanceReport") {
-            runner.getDailyAttendanceReport(safeParams.token, safeParams.dateStr);
-          } else if (action === "getRecentSnapshots") {
-            runner.getRecentSnapshots(safeParams.token, safeParams.dateStr);
-          } else if (action === "generatePayrollSummary") {
-            runner.generatePayrollSummary(safeParams.token, safeParams.startDate, safeParams.endDate, safeParams.saveToSheet, safeParams.deductionsMap);
-          } else if (action === "getStaffShiftBreakdown") {
-            runner.getStaffShiftBreakdown(safeParams.token, safeParams.staffId, safeParams.startDate, safeParams.endDate);
-          } else if (action === "saveAdminSettings") {
-            runner.saveAdminSettings(safeParams.token, safeParams.settingsData);
-          } else {
-            reject(new Error("Unsupported action: " + action));
-          }
-        } catch (err) {
-          reject(err);
-        }
-      });
+    function speakPhrase(phrase, forceSpeak) {
+      if (!forceSpeak && !voiceEnabledFlag) return;
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(phrase || ''));
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
     }
 
-    if (!APPS_SCRIPT_URL) {
-      return Promise.reject(new Error("google.script.run is unavailable and APPS_SCRIPT_URL is blank."));
+    function formatLoginVoicePhrase(staffName, templateOverride) {
+      const fullName = String(staffName || '').trim();
+      const firstName = fullName ? fullName.split(/\s+/)[0] : '';
+      const rawTemplate = String(
+        typeof templateOverride === 'string' && templateOverride.trim()
+          ? templateOverride
+          : (customVoiceLoginTemplate || 'Thank {firstName}')
+      ).trim();
+      let rendered = rawTemplate
+        .replace(/\{firstName\}/gi, firstName || 'Staff')
+        .replace(/\{name\}/gi, fullName || 'Staff');
+      rendered = rendered.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      return rendered || 'Thank you';
     }
 
-    return fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ action: action }, safeParams))
-    }).then(function(res) {
-      return res.json();
-    });
-  }
-
-  /* ================= LICENSE GATE LOGIC ================= */
-  function submitLicenseActivation() {
-    const input = document.getElementById("license-key-input");
-    const msg = document.getElementById("license-status-msg");
-    const btn = document.getElementById("activate-license-btn");
-    const key = (input.value || "").trim().toUpperCase();
-
-    if (!key) {
-      msg.style.color = "#c53030";
-      msg.textContent = "Please enter your license key.";
-      return;
+    function syncCameraToggleLabel() {
+      const enabled = document.getElementById('it-cam-enabled').checked;
+      document.getElementById('it-cam-status-lbl').textContent = 'Status: ' + (enabled ? 'Active' : 'Deactivated');
+      document.getElementById('btn-toggle-cam').textContent = enabled ? 'Deactivate Camera' : 'Activate Camera';
     }
 
-    btn.disabled = true;
-    msg.style.color = "#2b6cb0";
-    msg.textContent = "Verifying license key...";
-
-    callBackend("verifyLicenseKey", { licenseKey: key })
-      .then(function(res) {
-        btn.disabled = false;
-        if (res && res.valid) {
-          localStorage.setItem(LICENSE_STORAGE_KEY, key);
-          msg.style.color = "#1b6b2b";
-          msg.textContent = res.message || "License verified.";
-          unlockLicensedSystem();
-        } else {
-          msg.style.color = "#c53030";
-          msg.textContent = (res && res.message) ? res.message : "Invalid license key.";
-        }
-      })
-      .catch(function(err) {
-        btn.disabled = false;
-        msg.style.color = "#c53030";
-        msg.textContent = "Verification error: " + (err && err.message ? err.message : err);
-      });
-  }
-
-  function unlockLicensedSystem() {
-    document.getElementById("license-gate").style.display = "none";
-    document.getElementById("main-app-container").style.display = "block";
-    initKioskSystem();
-  }
-
-  window.addEventListener("DOMContentLoaded", function() {
-    const savedKey = localStorage.getItem(LICENSE_STORAGE_KEY);
-    if (savedKey) {
-      callBackend("verifyLicenseKey", { licenseKey: savedKey })
-        .then(function(res) {
-          if (res && res.valid) {
-            unlockLicensedSystem();
-          } else {
-            localStorage.removeItem(LICENSE_STORAGE_KEY);
-            document.getElementById("license-gate").style.display = "flex";
-          }
-        })
-        .catch(function() {
-          unlockLicensedSystem();
-        });
-    } else {
-      document.getElementById("license-key-input").addEventListener("keydown", function(e) {
-        if (e.key === "Enter") {
-          submitLicenseActivation();
-        }
-      });
+    function toggleCameraSettingBtn() {
+      const cb = document.getElementById('it-cam-enabled');
+      cb.checked = !cb.checked;
+      syncCameraToggleLabel();
     }
-  });
 
-  /* ================= CLOCK & INITIALIZATION ================= */
-  function updateClocks() {
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const dateStr = now.toDateString();
-    document.getElementById("live-clock-left").textContent = timeStr;
-    document.getElementById("live-clock-right").textContent = timeStr;
-    document.getElementById("current-date").textContent = dateStr;
-  }
+    function syncVoiceToggleLabel() {
+      const enabled = document.getElementById('it-voice-enabled').checked;
+      document.getElementById('it-voice-status-lbl').textContent = 'Status: ' + (enabled ? 'Active' : 'Deactivated');
+      document.getElementById('btn-toggle-voice').textContent = enabled ? 'Deactivate Voice' : 'Activate Voice';
+    }
 
-  function initKioskSystem() {
-    updateClocks();
+    function toggleVoiceSettingBtn() {
+      const cb = document.getElementById('it-voice-enabled');
+      cb.checked = !cb.checked;
+      syncVoiceToggleLabel();
+    }
+
+    function previewCustomVoiceMsg() {
+      const tpl = document.getElementById('it-voice-msg').value.trim() || 'Thank {firstName}';
+      const sampleName = pendingClock.staffName || 'Genesis';
+      speakPhrase(formatLoginVoicePhrase(sampleName, tpl), true);
+    }
+
+    function isValidCredLength(val) {
+      const s = String(val || '').trim();
+      return s.length >= 4 && s.length <= 10;
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const t = now.toLocaleTimeString();
+      document.getElementById('clock-left').textContent = t;
+      document.getElementById('clock-right').textContent = t;
+      document.getElementById('date-sub').textContent = now.toDateString();
+    }
     setInterval(updateClocks, 1000);
+    updateClocks();
 
-    const todayIso = new Date().toISOString().split("T")[0];
-    ["daily-report-date", "payroll-start", "payroll-end", "override-date", "snapshot-date"].forEach(function(id) {
-      const el = document.getElementById(id);
-      if (el && !el.value) {
-        el.value = todayIso;
+    window.onload = function () {
+      const savedKey = localStorage.getItem('gnt_client_key') || '';
+      const savedBg = localStorage.getItem('gnt_bg_url') || '';
+      if (savedKey) document.getElementById('client-key').value = savedKey;
+      if (savedBg) applyBackground(savedBg);
+      if (savedKey) connectLicense();
+    };
+
+    function applyBackground(src) {
+      if (src) {
+        document.body.style.backgroundImage = 'url("' + src + '")';
+        localStorage.setItem('gnt_bg_url', src);
+      } else {
+        document.body.style.backgroundImage = 'none';
+        localStorage.removeItem('gnt_bg_url');
       }
-    });
-
-    loadSettingsAndRoster();
-  }
-
-  function loadSettingsAndRoster() {
-    callBackend("getKioskSettings")
-      .then(function(cfg) {
-        if (!cfg) {
-          return;
-        }
-        currentSettings = cfg;
-        if (cfg.schoolName) {
-          document.getElementById("schoolHeading").textContent = cfg.schoolName;
-        }
-        if (document.getElementById("cfg-school-name")) {
-          document.getElementById("cfg-school-name").value = cfg.schoolName || "";
-        }
-        if (document.getElementById("cfg-hourly-rate")) {
-          document.getElementById("cfg-hourly-rate").value = cfg.hourlyRate || 0;
-        }
-        if (document.getElementById("cfg-late-hour")) {
-          document.getElementById("cfg-late-hour").value = cfg.lateHour !== undefined ? cfg.lateHour : 8;
-        }
-        if (document.getElementById("cfg-late-minute")) {
-          document.getElementById("cfg-late-minute").value = cfg.lateMinute !== undefined ? cfg.lateMinute : 30;
-        }
-        if (document.getElementById("cfg-bg-image-url")) {
-          document.getElementById("cfg-bg-image-url").value = cfg.bgImageUrl || "";
-        }
-
-        if (cfg.bgImageUrl) {
-          document.body.classList.add("has-bg-photo");
-          const bg = document.getElementById("bg-photo-layer");
-          bg.style.backgroundImage = "url('" + cfg.bgImageUrl + "')";
-          bg.style.display = "block";
-          document.getElementById("bg-tint-layer").style.display = "block";
-        }
-      })
-      .catch(function(err) {
-        console.error(err);
-      });
-
-    refreshStaffRoster();
-  }
-
-  function refreshStaffRoster() {
-    callBackend("getStaffDashboard")
-      .then(function(list) {
-        allStaff = Array.isArray(list) ? list : [];
-        renderStaffTable(allStaff);
-        populateStaffDropdowns(allStaff);
-      })
-      .catch(function(err) {
-        document.getElementById("staff-list").innerHTML =
-          '<tr><td colspan="4" style="text-align:center;color:#c53030;">Error loading staff: ' + escapeHtml(err.message) + '</td></tr>';
-      });
-  }
-
-  function renderStaffTable(list) {
-    const tbody = document.getElementById("staff-list");
-    const activeList = list.filter(function(s) {
-      return (s.status || "Active") === "Active";
-    });
-    if (!activeList.length) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No active staff members found.</td></tr>';
-      return;
     }
 
-    tbody.innerHTML = activeList.map(function(s) {
-      const signInCell = s.timeIn
-        ? '<span class="time-badge">' + escapeHtml(s.timeIn) + '</span>'
-        : '<input type="checkbox" onclick="openAttendanceModal(\'' + escapeHtml(s.id) + '\', \'' + escapeHtml(s.name) + '\', \'IN\', this)" />';
-      const signOutCell = s.timeOut
-        ? '<span class="time-badge">' + escapeHtml(s.timeOut) + '</span>'
-        : '<input type="checkbox" ' + (!s.timeIn ? "disabled " : "") + 'onclick="openAttendanceModal(\'' + escapeHtml(s.id) + '\', \'' + escapeHtml(s.name) + '\', \'OUT\', this)" />';
+    function handleBgUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 1280;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('it-bg-url').value = dataUrl;
+          applyBackground(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-      return (
-        '<tr>' +
-          '<td><strong>' + escapeHtml(s.name) + '</strong></td>' +
-          '<td>' + escapeHtml(s.department || "") + '</td>' +
-          '<td style="text-align:center;">' + signInCell + '</td>' +
-          '<td style="text-align:center;">' + signOutCell + '</td>' +
-        '</tr>'
-      );
-    }).join("");
-  }
+    function callBackend(fnName, args) {
+      if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run[fnName] === 'function') {
+        return new Promise(function (resolve, reject) {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(function (err) {
+              reject(new Error((err && err.message) ? err.message : String(err)));
+            })[fnName].apply(google.script.run, args);
+        });
+      }
+      if (!BACKEND_EXEC_URL || BACKEND_EXEC_URL.indexOf('PASTE_YOUR') === 0) {
+        return Promise.reject(new Error('Set BACKEND_EXEC_URL inside index.html before deploying to GitHub Pages.'));
+      }
+      return fetch(BACKEND_EXEC_URL, {
+        method: 'POST',
+        body: JSON.stringify({ actionType: fnName, args: args })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Server error');
+        return j.data;
+      });
+    }
 
-  function populateStaffDropdowns(list) {
-    const ids = ["reset-staff-select", "status-staff-select", "override-staff-select"];
-    ids.forEach(function(id) {
-      const sel = document.getElementById(id);
-      if (!sel) {
+    function showMsg(id, text, isOk) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + (isOk ? 'ok' : 'err');
+    }
+
+    function connectLicense() {
+      const key = document.getElementById('client-key').value.trim();
+      if (!key) {
+        showMsg('kiosk-msg', 'Enter an Organization License Key first.', false);
         return;
       }
-      sel.innerHTML = '<option value="">Select staff member...</option>' +
-        list.map(function(s) {
-          return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.department || "General") + ')</option>';
-        }).join("");
-    });
+      localStorage.setItem('gnt_client_key', key);
+      showMsg('kiosk-msg', 'Connecting to license...', true);
 
-    const bdSel = document.getElementById("breakdown-staff-select");
-    if (bdSel) {
-      bdSel.innerHTML = '<option value="">All Staff (With Per-Staff Subtotals)</option>' +
-        list.map(function(s) {
-          return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>';
-        }).join("");
-    }
-  }
+      callBackend('getClientPublicState', [key]).then(function (state) {
+        document.getElementById('kiosk-msg').style.display = 'none';
+        document.getElementById('org-title').textContent = state.orgName || 'Attendance Register';
+        showAuthMethodFlag = Boolean(state.showAuthMethod);
+        cameraEnabledFlag = (state.cameraEnabled !== false);
+        voiceEnabledFlag = (state.voiceEnabled !== false);
+        customVoiceLoginTemplate = state.voiceLoginMsg || 'Thank {firstName}';
+        syncKioskCameraState();
+        if (state.bgImageUrl) applyBackground(state.bgImageUrl);
+        if (state.consultationUrl) {
+          document.getElementById('consult-link').href = state.consultationUrl;
+          document.getElementById('expiry-renew-link').href = state.consultationUrl;
+        }
 
-  function filterStaff() {
-    const q = (document.getElementById("search").value || "").toLowerCase().trim();
-    if (!q) {
-      renderStaffTable(allStaff);
-      return;
-    }
-    const filtered = allStaff.filter(function(s) {
-      return (
-        (s.name || "").toLowerCase().includes(q) ||
-        (s.department || "").toLowerCase().includes(q) ||
-        (s.id || "").toLowerCase().includes(q)
-      );
-    });
-    renderStaffTable(filtered);
-  }
-
-  function clearSearch() {
-    document.getElementById("search").value = "";
-    renderStaffTable(allStaff);
-  }
-
-  /* ================= CAMERA & ATTENDANCE MODAL ================= */
-  function triggerUsbFingerprintScan() {
-    const msgDiv = document.getElementById("status-msg");
-    if (typeof window.genesisCaptureFingerprint === "function") {
-      msgDiv.style.color = "#2b6cb0";
-      msgDiv.innerText = "Place finger on USB scanner...";
-      Promise.resolve(window.genesisCaptureFingerprint()).then(function(bioId) {
-        if (bioId) {
-          document.getElementById("bio-id-input").value = String(bioId).trim();
-          submitAttendance();
+        const wotdEl = document.getElementById('wotd-banner');
+        if (state.wordOfDay) {
+          wotdEl.textContent = 'Word of the Day: "' + state.wordOfDay + '"';
+          wotdEl.style.display = 'block';
         } else {
-          msgDiv.style.color = "red";
-          msgDiv.innerText = "No fingerprint detected. Enter Scanner ID or PIN.";
+          wotdEl.style.display = 'none';
         }
+
+        if (state.expiryAlertActive && state.expiryAlertMessage) {
+          document.getElementById('expiry-modal-text').textContent = state.expiryAlertMessage;
+          document.getElementById('expiry-modal').style.display = 'flex';
+        }
+
+        kioskStaffList = state.staff || [];
+        renderKioskStaff();
+      }).catch(function (err) {
+        showMsg('kiosk-msg', err.message || 'Unable to load license.', false);
       });
-    } else {
-      msgDiv.style.color = "#2b6cb0";
-      msgDiv.innerText = "Connect USB scanner bridge or enter registered Biometric ID / PIN below.";
-      document.getElementById("bio-id-input").focus();
     }
-  }
 
-  function setAuthMode(mode) {
-    currentAuthMode = mode;
-    ["PIN", "RFID", "BIOMETRIC"].forEach(function(m) {
-      const btn = document.getElementById("mode-" + m.toLowerCase());
-      if (btn) {
-        btn.classList.toggle("active", m === mode);
+    function renderKioskStaff() {
+      const q = document.getElementById('staff-search').value.trim().toLowerCase();
+      const filtered = kioskStaffList.filter(function (s) {
+        return !q || s.name.toLowerCase().indexOf(q) !== -1 || s.department.toLowerCase().indexOf(q) !== -1;
+      });
+      const tbody = document.getElementById('kiosk-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">No matching active staff found.</td></tr>';
+        return;
       }
-    });
-    document.getElementById("auth-field-pin").style.display = mode === "PIN" ? "block" : "none";
-    document.getElementById("auth-field-rfid").style.display = mode === "RFID" ? "block" : "none";
-    document.getElementById("auth-field-bio").style.display = mode === "BIOMETRIC" ? "block" : "none";
-
-    if (mode === "RFID") {
-      document.getElementById("rfid-input").focus();
-    } else if (mode === "BIOMETRIC") {
-      document.getElementById("bio-id-input").focus();
-    } else {
-      document.getElementById("pin-input").focus();
+      tbody.innerHTML = filtered.map(function (s) {
+        return '<tr>' +
+          '<td><strong>' + s.name + '</strong></td>' +
+          '<td>' + s.department + '</td>' +
+          '<td><button type="button" class="btn-in" onclick="openClockModal(\'' + s.staffId + '\', \'SIGN_IN\')">Sign In</button></td>' +
+          '<td><button type="button" class="btn-out" onclick="openClockModal(\'' + s.staffId + '\', \'SIGN_OUT\')">Sign Out</button></td>' +
+          '</tr>';
+      }).join('');
     }
-  }
 
-  async function startModalCamera() {
-    const hint = document.getElementById("cam-status-hint");
-    const video = document.getElementById("silent-cam-video");
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (hint) {
-          hint.textContent = "Camera API unavailable in this browser/frame.";
-        }
-        return false;
+    function openClockModal(staffId, action) {
+      const st = kioskStaffList.find(function (x) { return x.staffId === staffId; }) || { staffId: staffId, name: staffId, fingerprintId: '' };
+      pendingClock = { staffId: st.staffId, staffName: st.name, action: action, fingerprintId: st.fingerprintId };
+
+      if (cameraEnabledFlag && !cameraReady) {
+        initCamera();
       }
-      if (!camStream || !camStream.active) {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 240 }, height: { ideal: 180 }, facingMode: "user" },
-          audio: false
+
+      document.getElementById('clock-modal-title').textContent = (action === 'SIGN_IN' ? 'Sign In' : 'Sign Out') + ' — ' + st.name;
+      document.getElementById('clock-modal-sub').textContent = 'Complete verification to record your timestamp.';
+      document.getElementById('modal-method-wrap').style.display = showAuthMethodFlag ? 'block' : 'none';
+      document.getElementById('modal-method').value = 'PIN';
+      document.getElementById('modal-cred-input').value = '';
+      document.getElementById('clock-modal-msg').style.display = 'none';
+      toggleStaffLoginPinUpdate(false, '');
+      toggleModalMethodUI();
+      document.getElementById('clock-modal').style.display = 'flex';
+      document.getElementById('modal-cred-input').focus();
+    }
+
+    function closeClockModal() {
+      document.getElementById('clock-modal').style.display = 'none';
+    }
+
+    function toggleStaffLoginPinUpdate(show, prefillOldPin) {
+      document.getElementById('staff-login-pin-box').style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('login-pin-old').value = prefillOldPin || '';
+        document.getElementById('login-pin-new').value = '';
+        document.getElementById('login-pin-new').focus();
+      }
+    }
+
+    function saveStaffPinAtLogin() {
+      const key = document.getElementById('client-key').value.trim();
+      const oldPin = document.getElementById('login-pin-old').value.trim();
+      const newPin = document.getElementById('login-pin-new').value.trim();
+
+      if (!key) {
+        showMsg('clock-modal-msg', 'Enter Organization License Key first.', false);
+        return;
+      }
+      if (!oldPin) {
+        showMsg('clock-modal-msg', 'Enter your current PIN.', false);
+        return;
+      }
+      if (!isValidCredLength(newPin)) {
+        showMsg('clock-modal-msg', 'New PIN must be between 4 and 10 characters.', false);
+        return;
+      }
+
+      showMsg('clock-modal-msg', 'Updating PIN...', true);
+      callBackend('updateStaffPin', [key, pendingClock.staffId, oldPin, newPin]).then(function (r) {
+        document.getElementById('modal-cred-input').value = newPin;
+        toggleStaffLoginPinUpdate(false, '');
+        showMsg('clock-modal-msg', r.message + ' Click Confirm to complete.', true);
+      }).catch(function (e) {
+        showMsg('clock-modal-msg', e.message || 'Failed to update PIN.', false);
+      });
+    }
+
+    function toggleModalMethodUI() {
+      const m = document.getElementById('modal-method').value;
+      document.getElementById('modal-pin-wrap').style.display = m === 'FINGERPRINT' ? 'none' : 'block';
+      document.getElementById('modal-fp-wrap').style.display = m === 'FINGERPRINT' ? 'block' : 'none';
+      document.getElementById('modal-cred-lbl').textContent = m === 'RFID' ? 'Scan or Enter RFID Card UID' : 'Enter Staff PIN';
+    }
+
+    function scanFingerprintForLogin() {
+      if (!pendingClock.fingerprintId) {
+        speakPhrase('Authentication failed');
+        showMsg('clock-modal-msg', 'No fingerprint enrolled for this staff member. Use PIN or register fingerprint in IT Staff setup.', false);
+        return;
+      }
+      if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+        PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (avail) {
+          if (!avail) {
+            document.getElementById('modal-cred-input').value = pendingClock.fingerprintId;
+            submitClockModal();
+            return;
+          }
+          const challenge = new Uint8Array(16);
+          window.crypto.getRandomValues(challenge);
+          navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: 'Genesis Net Attendance' },
+              user: { id: new Uint8Array(8), name: pendingClock.staffId, displayName: pendingClock.staffName },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 30000
+            }
+          }).then(function () {
+            document.getElementById('modal-cred-input').value = pendingClock.fingerprintId;
+            submitClockModal();
+          }).catch(function () {
+            speakPhrase('Authentication failed');
+            showMsg('clock-modal-msg', 'Fingerprint verification canceled or failed.', false);
+          });
         });
+      } else {
+        document.getElementById('modal-cred-input').value = pendingClock.fingerprintId;
+        submitClockModal();
       }
-      if (video.srcObject !== camStream) {
-        video.srcObject = camStream;
-      }
-      await video.play();
-      if (hint) {
-        hint.textContent = "Camera ready";
-      }
-      return true;
-    } catch (err) {
-      if (hint) {
-        hint.textContent = "Camera blocked: " + (err && err.name ? err.name : "Permission denied");
-      }
-      return false;
-    }
-  }
-
-  function captureSnapshotDataUrl() {
-    try {
-      const video = document.getElementById("silent-cam-video");
-      const canvas = document.getElementById("silent-cam-canvas");
-      if (!video || !canvas || video.readyState < 2) {
-        return "";
-      }
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.72);
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function openAttendanceModal(staffId, staffName, action, checkboxEl) {
-    if (checkboxEl) {
-      checkboxEl.checked = false;
-    }
-    selectedStaffId = staffId;
-    selectedAction = action;
-    document.getElementById("modal-title").textContent = (action === "IN" ? "Sign In: " : "Sign Out: ") + staffName;
-    document.getElementById("modal-subtitle").textContent = "Verify using PIN, RFID card, or Fingerprint";
-    document.getElementById("pin-input").value = "";
-    document.getElementById("rfid-input").value = "";
-    document.getElementById("bio-id-input").value = "";
-    document.getElementById("status-msg").textContent = "";
-    document.getElementById("pin-change-box").style.display = "none";
-    setAuthMode("PIN");
-    document.getElementById("pin-modal").style.display = "flex";
-    startModalCamera();
-  }
-
-  function closeModal() {
-    document.getElementById("pin-modal").style.display = "none";
-    selectedStaffId = null;
-    selectedAction = null;
-  }
-
-  function togglePinChangeBox() {
-    const box = document.getElementById("pin-change-box");
-    box.style.display = box.style.display === "block" ? "none" : "block";
-  }
-
-  function submitAttendance() {
-    if (isSubmittingAttendance || !selectedStaffId) {
-      return;
-    }
-    const msgDiv = document.getElementById("status-msg");
-    const btn = document.getElementById("confirm-btn");
-
-    let credential = "";
-    if (currentAuthMode === "PIN") {
-      credential = document.getElementById("pin-input").value.trim();
-    } else if (currentAuthMode === "RFID") {
-      credential = document.getElementById("rfid-input").value.trim();
-    } else {
-      credential = document.getElementById("bio-id-input").value.trim();
     }
 
-    if (!credential) {
-      msgDiv.style.color = "#c53030";
-      msgDiv.textContent = "Please enter your PIN or scan your credential.";
-      return;
-    }
+    function submitClockModal() {
+      const key = document.getElementById('client-key').value.trim();
+      const method = document.getElementById('modal-method').value;
+      const cred = document.getElementById('modal-cred-input').value.trim();
+      const snap = cameraEnabledFlag ? captureSnapshot() : '';
 
-    isSubmittingAttendance = true;
-    btn.disabled = true;
-    msgDiv.style.color = "#2b6cb0";
-    msgDiv.textContent = "Recording attendance...";
-
-    const snapshotDataUrl = captureSnapshotDataUrl();
-    const authMeta = { mode: currentAuthMode, credential: credential };
-
-    callBackend("recordAttendance", {
-      staffId: selectedStaffId,
-      pin: credential,
-      attendanceAction: selectedAction,
-      snapshotDataUrl: snapshotDataUrl,
-      authMeta: authMeta
-    })
-      .then(function(res) {
-        isSubmittingAttendance = false;
-        btn.disabled = false;
-        if (res && res.success) {
-          msgDiv.style.color = "#1b6b2b";
-          msgDiv.textContent = res.message || "Recorded!";
-          setTimeout(function() {
-            closeModal();
-            refreshStaffRoster();
-          }, 800);
-        } else {
-          msgDiv.style.color = "#c53030";
-          msgDiv.textContent = (res && res.message) ? res.message : "Verification failed.";
+      showMsg('clock-modal-msg', 'Verifying...', true);
+      callBackend('submitAttendance', [{
+        licenseKey: key,
+        staffId: pendingClock.staffId,
+        action: pendingClock.action,
+        method: method,
+        credential: cred,
+        snapshotDataUrl: snap
+      }]).then(function (res) {
+        speakPhrase(formatLoginVoicePhrase(res.staffName || pendingClock.staffName));
+        if (res.mustChangePin && method === 'PIN') {
+          document.getElementById('staff-pin-prompt-title').textContent = 'Update Required: Set Your New PIN (4-10 chars)';
+          toggleStaffLoginPinUpdate(true, cred);
+          showMsg('clock-modal-msg', res.staffName + ' — ' + res.action + ' at ' + res.time + '. Please update your PIN below.', true);
+          return;
         }
-      })
-      .catch(function(err) {
-        isSubmittingAttendance = false;
-        btn.disabled = false;
-        msgDiv.style.color = "#c53030";
-        msgDiv.textContent = "Error: " + err.message;
+        closeClockModal();
+        showMsg('kiosk-msg', res.staffName + ' — ' + res.action + ' at ' + res.time + (res.snapshotSaved ? ' (Snapshot saved)' : ''), true);
+      }).catch(function (err) {
+        speakPhrase('Authentication failed');
+        showMsg('clock-modal-msg', err.message || 'Verification failed.', false);
       });
-  }
-
-  function submitOwnPinChange() {
-    const oldPin = document.getElementById("old-pin-input").value.trim();
-    const newPin = document.getElementById("new-pin-input").value.trim();
-    const msgDiv = document.getElementById("status-msg");
-
-    if (!/^\d{4}$/.test(oldPin) || !/^\d{4}$/.test(newPin)) {
-      msgDiv.style.color = "#c53030";
-      msgDiv.textContent = "Both current and new PINs must be 4 digits.";
-      return;
     }
 
-    callBackend("changeOwnPin", { staffId: selectedStaffId, currentPin: oldPin, newPin: newPin })
-      .then(function(res) {
-        msgDiv.style.color = res && res.success ? "#1b6b2b" : "#c53030";
-        msgDiv.textContent = (res && res.message) || "Done.";
-        if (res && res.success) {
-          document.getElementById("pin-change-box").style.display = "none";
-        }
-      })
-      .catch(function(err) {
-        msgDiv.style.color = "#c53030";
-        msgDiv.textContent = err.message;
-      });
-  }
+    function stopCameraStream() {
+      const videoEl = document.getElementById('cam-video');
+      if (videoEl && videoEl.srcObject) {
+        try {
+          videoEl.srcObject.getTracks().forEach(function (t) { t.stop(); });
+        } catch (e) {}
+        videoEl.srcObject = null;
+      }
+      cameraReady = false;
+      cameraStarting = false;
+    }
 
+    function syncKioskCameraState() {
+      const statusEl = document.getElementById('cam-status');
+      if (!cameraEnabledFlag) {
+        stopCameraStream();
+        statusEl.textContent = 'Camera: Disabled in IT System Settings / Sheet';
+        return;
+      }
+      initCamera();
+    }
+
+    function initCamera() {
+      const statusEl = document.getElementById('cam-status');
+      if (!cameraEnabledFlag) {
+        stopCameraStream();
+        statusEl.textContent = 'Camera: Disabled in IT System Settings / Sheet';
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'Camera: Not supported in this browser';
+        return;
+      }
+      if (cameraReady || cameraStarting) return;
+      cameraStarting = true;
+      navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false })
+        .then(function (stream) {
+          cameraStarting = false;
+          if (!cameraEnabledFlag) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            statusEl.textContent = 'Camera: Disabled in IT System Settings / Sheet';
+            return;
+          }
+          document.getElementById('cam-video').srcObject = stream;
+          cameraReady = true;
+          statusEl.textContent = 'Camera: Active (managed via IT System Settings / Sheet)';
+        })
+        .catch(function () {
+          cameraStarting = false;
+          cameraReady = false;
+          statusEl.textContent = 'Camera: Blocked or unavailable (check browser HTTPS permission)';
+        });
+    }
+
+    function captureSnapshot() {
+      if (!cameraEnabledFlag || !cameraReady) return '';
+      const v = document.getElementById('cam-video');
+      const c = document.getElementById('cam-canvas');
+      if (!v.videoWidth || !v.videoHeight) return '';
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.65);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function () {});
+      } else {
+        document.exitFullscreen().catch(function () {});
+      }
+    }
+
+    function openRoleLoginModal(mode) {
+      loginModeHint = (mode === 'IT') ? 'IT' : 'ADMIN';
+      document.getElementById('dash-login-msg').style.display = 'none';
+      document.getElementById('login-pass').value = '';
+      if (loginModeHint === 'IT') {
+        document.getElementById('dash-login-title').textContent = 'IT System Admin Sign In';
+        document.getElementById('dash-login-sub').textContent = 'Sign in alone with your IT User ID and IT password (no Admin password needed).';
+        document.getElementById('login-uid-lbl').textContent = 'IT User ID';
+        document.getElementById('login-uid').value = '';
+        document.getElementById('login-uid').placeholder = 'Enter IT User ID';
+      } else {
+        document.getElementById('dash-login-title').textContent = 'Administrator Sign In';
+        document.getElementById('dash-login-sub').textContent = 'Sign in alone with your Admin User ID and Admin password (no IT password needed).';
+        document.getElementById('login-uid-lbl').textContent = 'Admin User ID';
+        document.getElementById('login-uid').value = 'admin';
+        document.getElementById('login-uid').placeholder = 'admin';
+      }
+      document.getElementById('dash-login-modal').style.display = 'flex';
+      document.getElementById('login-uid').focus();
+    }
+
+    function closeDashLoginModal() {
+      document.getElementById('dash-login-modal').style.display = 'none';
+    }
+
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (sessionAuth.userId) {
+        idleTimer = setTimeout(lockDashboard, 10 * 60 * 1000);
+      }
+    }
+    document.addEventListener('click', resetIdleTimer);
+    document.addEventListener('keypress', resetIdleTimer);
+
+    function applyRoleTabs(role) {
+      const allowedTabs = (role === 'IT') ? IT_TABS : ADMIN_TABS;
+      const tabButtons = document.querySelectorAll('#dash-tabs .sub-tab');
+      let activeStillAllowed = false;
+
+      tabButtons.forEach(function (btn) {
+        const tabName = btn.getAttribute('data-tab');
+        const allowed = allowedTabs.indexOf(tabName) !== -1;
+        btn.style.display = allowed ? 'inline-block' : 'none';
+        if (allowed && btn.classList.contains('active')) {
+          activeStillAllowed = true;
+        }
+      });
+
+      if (!activeStillAllowed && allowedTabs.length) {
+        const firstTab = allowedTabs[0];
+        const firstBtn = document.querySelector('#dash-tabs .sub-tab[data-tab="' + firstTab + '"]');
+        if (firstBtn) {
+          switchDashTab(firstTab, firstBtn);
+        }
+      }
+    }
+
+    function signInDashboard() {
+      const key = document.getElementById('client-key').value.trim();
+      const uid = document.getElementById('login-uid').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      showMsg('dash-login-msg', 'Signing in...', true);
+
+      if (!key) {
+        speakPhrase('Authentication failed');
+        showMsg('dash-login-msg', 'Enter your Organization License Key first.', false);
+        return;
+      }
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      callBackend('loginDashboardUser', [key, uid, pass, todayIso, todayIso]).then(function (data) {
+        if (loginModeHint === 'IT' && data.user.role !== 'IT') {
+          throw new Error('This account is not an IT System Admin account.');
+        }
+        if (loginModeHint === 'ADMIN' && data.user.role === 'IT') {
+          throw new Error('Use IT Login to sign in with an IT System Admin account.');
+        }
+        if (data.settings) {
+          cameraEnabledFlag = (data.settings.cameraEnabled !== false);
+          voiceEnabledFlag = (data.settings.voiceEnabled !== false);
+          customVoiceLoginTemplate = data.settings.voiceLoginMsg || 'Thank {firstName}';
+          syncKioskCameraState();
+        }
+        speakPhrase(formatLoginVoicePhrase(data.user.fullName || uid));
+        sessionAuth = { userId: uid, password: pass, role: data.user.role, fullName: data.user.fullName };
+        closeDashLoginModal();
+        document.getElementById('kiosk-view').style.display = 'none';
+        document.getElementById('dashboard-view').style.display = 'block';
+        document.getElementById('btn-admin-login').classList.toggle('active-role', data.user.role !== 'IT');
+        document.getElementById('btn-it-login').classList.toggle('active-role', data.user.role === 'IT');
+        document.getElementById('btn-print').style.display = 'inline-block';
+        document.getElementById('btn-lock').style.display = 'inline-block';
+        resetIdleTimer();
+        renderDashboard(data);
+
+        if (data.user.mustChangePass) {
+          openChangePassModal();
+        }
+      }).catch(function (err) {
+        speakPhrase('Authentication failed');
+        showMsg('dash-login-msg', err.message || 'Sign in failed.', false);
+      });
+    }
+
+    function lockDashboard() {
+      sessionAuth = { userId: '', password: '', role: '', fullName: '' };
+      document.getElementById('dashboard-view').style.display = 'none';
+      document.getElementById('kiosk-view').style.display = 'block';
+      document.getElementById('btn-admin-login').classList.remove('active-role');
+      document.getElementById('btn-it-login').classList.remove('active-role');
+      document.getElementById('btn-print').style.display = 'none';
+      document.getElementById('btn-lock').style.display = 'none';
+      document.getElementById('login-pass').value = '';
+      connectLicense();
+    }
+
+    function switchDashTab(tab, btn) {
+      const allowedTabs = (sessionAuth.role === 'IT') ? IT_TABS : ADMIN_TABS;
+      if (allowedTabs.indexOf(tab) === -1) return;
+
+      document.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      ['daily', 'staff', 'payroll', 'override', 'wotd', 'access', 'snapshots', 'itsettings'].forEach(function (t) {
+        document.getElementById('panel-' + t).style.display = (t === tab) ? 'block' : 'none';
+      });
+    }
+
+    function refreshDashboard() {
+      const key = document.getElementById('client-key').value.trim();
+      const from = document.getElementById('pay-from').value;
+      const to = document.getElementById('pay-to').value;
+      callBackend('loginDashboardUser', [key, sessionAuth.userId, sessionAuth.password, from, to]).then(renderDashboard).catch(function (err) {
+        showMsg('dash-msg', err.message || 'Refresh failed.', false);
+      });
+    }
+
+    function renderDashboard(data) {
+      dashDataCache = data;
+      document.getElementById('org-title').textContent = data.settings.orgName;
+      document.getElementById('session-user-badge').textContent = 'Logged in as: ' + data.user.fullName + ' (' + data.user.role + ')';
+      document.getElementById('daily-date-lbl').textContent = data.todayStr;
+      if (!document.getElementById('pay-from').value) document.getElementById('pay-from').value = data.fromDate;
+      if (!document.getElementById('pay-to').value) document.getElementById('pay-to').value = data.toDate;
+      if (!document.getElementById('ov-date').value) document.getElementById('ov-date').value = data.todayStr;
+
+      applyRoleTabs(data.user.role);
+
+      document.getElementById('tbl-daily').innerHTML = data.daily.length
+        ? data.daily.map(function (d) {
+            return '<tr><td>' + d.staffId + '</td><td>' + d.name + '</td><td>' + d.department + '</td><td>' +
+              d.signIn + '</td><td>' + d.signOut + '</td><td>' + (d.isLate ? '<span style="color:#b91c1c;font-weight:700;">Late</span>' : '<span style="color:#15803d;">On Time</span>') + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="6">No sign-ins yet today.</td></tr>';
+
+      document.getElementById('tbl-absentees').innerHTML = data.absentees.length
+        ? data.absentees.map(function (a) {
+            return '<tr><td>' + a.staffId + '</td><td>' + a.name + '</td><td>' + a.department + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="3">All active staff present today.</td></tr>';
+
+      const isItUser = (data.user.role === 'IT');
+      document.getElementById('tbl-staff').innerHTML = data.staff.map(function (s) {
+        const resetBtn = isItUser
+          ? ' <button type="button" class="btn-outline" onclick="itResetStaffPin(\'' + s.staffId + '\', \'' + s.name.replace(/'/g, "\\'") + '\')">Reset PIN</button>'
+          : '';
+        return '<tr><td>' + s.staffId + '</td><td>' + s.name + '</td><td>' + s.department + '</td><td>' + s.pin + '</td><td>' +
+          (s.fingerprintId || '-') + '</td><td>' + s.hourlyRate.toLocaleString() + '</td><td>' + s.status +
+          '</td><td><button type="button" class="btn-outline" onclick="flipStaffStatus(' + s.rowIndex + ')">Toggle</button>' + resetBtn + '</td></tr>';
+      }).join('');
+
+      const staffOpts = data.staff.map(function (s) {
+        return '<option value="' + s.staffId + '">' + s.name + ' (' + s.staffId + ')</option>';
+      }).join('');
+      document.getElementById('ov-staff').innerHTML = staffOpts;
+      document.getElementById('shift-staff-filter').innerHTML = '<option value="ALL">All Staff (With Per-Staff Subtotals)</option>' + staffOpts;
+
+      renderPayrollTable();
+      renderShiftBreakdown();
+
+      document.getElementById('set-wotd').value = data.settings.wordOfDay || '';
+
+      document.getElementById('tbl-users').innerHTML = data.dashboardUsers.map(function (u) {
+        return '<tr><td>' + u.userId + '</td><td>' + u.fullName + '</td><td>' + u.role + '</td><td>' + u.status +
+          '</td><td><button type="button" class="btn-outline" onclick="flipDashUser(' + u.rowIndex + ')">Toggle</button></td></tr>';
+      }).join('');
+
+      document.getElementById('tbl-snapshots').innerHTML = data.logs.map(function (l) {
+        const media = l.snapshotUrl ? '<a href="' + l.snapshotUrl + '" target="_blank" style="color:#1d4ed8;font-weight:600;">View Photo</a>' : (l.notes || '-');
+        return '<tr><td>' + l.date + '</td><td>' + l.time + '</td><td>' + l.staffId + '</td><td>' + l.name + '</td><td>' + l.action + '</td><td>' + l.method + '</td><td>' + media + '</td></tr>';
+      }).join('');
+
+      document.getElementById('it-org').value = data.settings.orgName;
+      document.getElementById('it-lh').value = data.settings.lateHour;
+      document.getElementById('it-lm').value = data.settings.lateMinute;
+      document.getElementById('it-cam-enabled').checked = (data.settings.cameraEnabled !== false);
+      document.getElementById('it-show-method').checked = Boolean(data.settings.showAuthMethod);
+      document.getElementById('it-voice-enabled').checked = (data.settings.voiceEnabled !== false);
+      document.getElementById('it-voice-msg').value = data.settings.voiceLoginMsg || 'Thank {firstName}';
+      document.getElementById('it-bg-url').value = data.settings.bgImageUrl || '';
+      syncCameraToggleLabel();
+      syncVoiceToggleLabel();
+    }
+
+    function itResetStaffPin(staffId, staffName) {
+      const nextPin = prompt('Enter new PIN (4-10 characters) for ' + staffName + ' (' + staffId + '):', '');
+      if (nextPin === null) return;
+      const trimmed = nextPin.trim();
+      if (!isValidCredLength(trimmed)) {
+        showMsg('dash-msg', 'New PIN must be between 4 and 10 characters.', false);
+        return;
+      }
+      const key = document.getElementById('client-key').value.trim();
+      callBackend('resetStaffPinByIt', [key, sessionAuth.userId, sessionAuth.password, staffId, trimmed]).then(function (r) {
+        showMsg('dash-msg', r.message, true);
+        refreshDashboard();
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Failed to reset PIN.', false);
+      });
+    }
+
+    function enrollFingerprint() {
+      const generatedId = 'FP-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      document.getElementById('new-sfp').value = generatedId;
+      showMsg('dash-msg', 'Fingerprint ID captured (' + generatedId + '). Click Register Staff to save.', true);
+    }
+
+    function renderPayrollTable() {
+      if (!dashDataCache) return;
+      document.getElementById('tbl-payroll').innerHTML = dashDataCache.payroll.map(function (p, idx) {
+        return '<tr>' +
+          '<td><strong>' + p.name + '</strong></td>' +
+          '<td>' + p.daysPresent + '</td>' +
+          '<td>' + p.lateCount + '</td>' +
+          '<td>' + p.openShifts + '</td>' +
+          '<td>' + p.totalHours + '</td>' +
+          '<td>' + p.hourlyRate.toLocaleString() + '</td>' +
+          '<td>' + p.grossPay.toLocaleString() + '</td>' +
+          '<td><input type="number" value="' + p.deduction + '" style="width:90px;padding:4px;" onchange="updateDeduction(' + idx + ', this.value)" /></td>' +
+          '<td><strong>' + p.netPay.toLocaleString() + '</strong></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function updateDeduction(idx, val) {
+      const p = dashDataCache.payroll[idx];
+      p.deduction = Math.max(0, Number(val || 0));
+      p.netPay = Math.max(0, p.grossPay - p.deduction);
+      renderPayrollTable();
+    }
+
+    function renderShiftBreakdown() {
+      if (!dashDataCache) return;
+      const sel = document.getElementById('shift-staff-filter').value;
+      const filtered = dashDataCache.shifts.filter(function (sh) {
+        return sel === 'ALL' || sh.staffId === sel;
+      });
+      document.getElementById('tbl-shifts').innerHTML = filtered.length
+        ? filtered.map(function (sh) {
+            return '<tr><td>' + sh.date + '</td><td>' + sh.staffId + '</td><td>' + sh.name + '</td><td>' + sh.signIn + '</td><td>' + sh.signOut + '</td><td>' + sh.hours + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="6">No completed shifts in selected range.</td></tr>';
+    }
+
+    function setDatePreset(type) {
+      const now = new Date();
+      let from = new Date(now);
+      let to = new Date(now);
+      if (type === 'week') from.setDate(now.getDate() - now.getDay());
+      else if (type === '7days') from.setDate(now.getDate() - 6);
+      else if (type === 'month') from = new Date(now.getFullYear(), now.getMonth(), 1);
+      else if (type === 'lastmonth') {
+        from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        to = new Date(now.getFullYear(), now.getMonth(), 0);
+      }
+      document.getElementById('pay-from').value = from.toISOString().slice(0, 10);
+      document.getElementById('pay-to').value = to.toISOString().slice(0, 10);
+      refreshDashboard();
+    }
+
+    function exportRealExcelWorkbook() {
+      if (!dashDataCache || typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      const wsPayroll = XLSX.utils.json_to_sheet(dashDataCache.payroll);
+      const wsLogs = XLSX.utils.json_to_sheet(dashDataCache.logs);
+      const wsStaff = XLSX.utils.json_to_sheet(dashDataCache.staff);
+      XLSX.utils.book_append_sheet(wb, wsPayroll, 'Payroll_Summary');
+      XLSX.utils.book_append_sheet(wb, wsLogs, 'Attendance_Logs');
+      XLSX.utils.book_append_sheet(wb, wsStaff, 'Staff_Directory');
+      XLSX.writeFile(wb, 'GNT_Attendance_Report_' + dashDataCache.todayStr + '.xlsx');
+    }
+
+    function savePayrollToSheet() {
+      if (!dashDataCache) return;
+      const key = document.getElementById('client-key').value.trim();
+      const range = document.getElementById('pay-from').value + ' to ' + document.getElementById('pay-to').value;
+      callBackend('saveSalaryRecord', [key, sessionAuth.userId, sessionAuth.password, range, dashDataCache.payroll]).then(function (r) {
+        showMsg('dash-msg', r.message, true);
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Error saving salary record.', false);
+      });
+    }
+
+    function addNewStaff() {
+      const key = document.getElementById('client-key').value.trim();
+      const pinVal = document.getElementById('new-spin').value.trim();
+      const fpVal = document.getElementById('new-sfp').value.trim();
+      if (pinVal && !isValidCredLength(pinVal)) {
+        showMsg('dash-msg', 'Staff PIN must be between 4 and 10 characters.', false);
+        return;
+      }
+      if (!pinVal && !fpVal) {
+        showMsg('dash-msg', 'Provide a Staff PIN (4-10 chars) or Fingerprint ID.', false);
+        return;
+      }
+      callBackend('registerClientStaff', [key, sessionAuth.userId, sessionAuth.password, {
+        staffId: document.getElementById('new-sid').value.trim(),
+        name: document.getElementById('new-sname').value.trim(),
+        department: document.getElementById('new-sdept').value.trim(),
+        pin: pinVal,
+        hourlyRate: document.getElementById('new-srate').value.trim(),
+        fingerprintId: fpVal
+      }]).then(function (r) {
+        showMsg('dash-msg', r.message, true);
+        refreshDashboard();
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Error adding staff.', false);
+      });
+    }
+
+    function flipStaffStatus(rowIndex) {
+      const key = document.getElementById('client-key').value.trim();
+      callBackend('toggleStaffStatus', [key, sessionAuth.userId, sessionAuth.password, rowIndex]).then(refreshDashboard).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Error.', false);
+      });
+    }
+
+    function recordManualOverride() {
+      const key = document.getElementById('client-key').value.trim();
+      callBackend('submitManualOverride', [key, sessionAuth.userId, sessionAuth.password, {
+        staffId: document.getElementById('ov-staff').value,
+        date: document.getElementById('ov-date').value,
+        time: document.getElementById('ov-time').value,
+        action: document.getElementById('ov-action').value,
+        reason: document.getElementById('ov-reason').value.trim()
+      }]).then(function (r) {
+        showMsg('dash-msg', r.message, true);
+        refreshDashboard();
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Override failed.', false);
+      });
+    }
+
+    function updateWordOfDay() {
+      const key = document.getElementById('client-key').value.trim();
+      const text = document.getElementById('set-wotd').value.trim();
+      callBackend('saveWordOfDay', [key, sessionAuth.userId, sessionAuth.password, text]).then(function () {
+        showMsg('dash-msg', 'Word of the Day updated on the login screen.', true);
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Error updating Word of the Day.', false);
+      });
+    }
+
+    function createDelegatedAccount() {
+      const key = document.getElementById('client-key').value.trim();
+      const tempPass = document.getElementById('usr-pass').value.trim();
+      if (!isValidCredLength(tempPass)) {
+        showMsg('dash-msg', 'Password must be between 4 and 10 characters.', false);
+        return;
+      }
+      callBackend('createItOrDelegatedUser', [key, sessionAuth.userId, sessionAuth.password, {
+        userId: document.getElementById('usr-id').value.trim(),
+        fullName: document.getElementById('usr-name').value.trim(),
+        role: document.getElementById('usr-role').value,
+        tempPassword: tempPass
+      }]).then(function (r) {
+        showMsg('dash-msg', r.message, true);
+        refreshDashboard();
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Error creating user.', false);
+      });
+    }
+
+    function flipDashUser(rowIndex) {
+      const key = document.getElementById('client-key').value.trim();
+      callBackend('toggleDelegatedUserStatus', [key, sessionAuth.userId, sessionAuth.password, rowIndex]).then(refreshDashboard).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Error.', false);
+      });
+    }
+
+    function openChangePassModal() {
+      document.getElementById('pass-modal-msg').style.display = 'none';
+      document.getElementById('current-private-pass').value = '';
+      document.getElementById('new-private-pass').value = '';
+      document.getElementById('pass-modal').style.display = 'flex';
+      document.getElementById('current-private-pass').focus();
+    }
+
+    function closeChangePassModal() {
+      document.getElementById('pass-modal').style.display = 'none';
+    }
+
+    function saveNewPrivatePassword() {
+      const key = document.getElementById('client-key').value.trim();
+      const oldPass = document.getElementById('current-private-pass').value.trim();
+      const nextPass = document.getElementById('new-private-pass').value.trim();
+      if (!oldPass) {
+        showMsg('pass-modal-msg', 'Enter your current password.', false);
+        return;
+      }
+      if (!isValidCredLength(nextPass)) {
+        showMsg('pass-modal-msg', 'New password must be between 4 and 10 characters.', false);
+        return;
+      }
+      callBackend('updateOwnUserPassword', [key, sessionAuth.userId, oldPass, nextPass]).then(function (r) {
+        sessionAuth.password = r.newPassword;
+        closeChangePassModal();
+        showMsg('dash-msg', 'Your dashboard password has been updated.', true);
+      }).catch(function (e) {
+        showMsg('pass-modal-msg', e.message || 'Failed to update password.', false);
+      });
+    }
+
+    function saveItSettings() {
+      const key = document.getElementById('client-key').value.trim();
+      const bgUrl = document.getElementById('it-bg-url').value.trim();
+      const cameraEnabled = document.getElementById('it-cam-enabled').checked;
+      const voiceEnabled = document.getElementById('it-voice-enabled').checked;
+      const voiceMsg = document.getElementById('it-voice-msg').value.trim() || 'Thank {firstName}';
+
+      callBackend('saveItSystemSettings', [key, sessionAuth.userId, sessionAuth.password, {
+        orgName: document.getElementById('it-org').value.trim(),
+        lateHour: document.getElementById('it-lh').value.trim(),
+        lateMinute: document.getElementById('it-lm').value.trim(),
+        showAuthMethod: document.getElementById('it-show-method').checked,
+        cameraEnabled: cameraEnabled,
+        voiceEnabled: voiceEnabled,
+        voiceLoginMsg: voiceMsg,
+        bgImageUrl: bgUrl
+      }]).then(function () {
+        cameraEnabledFlag = cameraEnabled;
+        voiceEnabledFlag = voiceEnabled;
+        customVoiceLoginTemplate = voiceMsg;
+        syncKioskCameraState();
+        applyBackground(bgUrl);
+        showMsg('dash-msg', 'IT System Settings saved.', true);
+        refreshDashboard();
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Failed to save IT settings.', false);
+      });
+    }
+
+    function clearDemoRecords(clearStaffToo) {
+      if (!confirm('Are you sure you want to permanently clear demo records?')) return;
+      const key = document.getElementById('client-key').value.trim();
+      callBackend('clearClientDemoData', [key, sessionAuth.userId, sessionAuth.password, clearStaffToo]).then(function (r) {
+        showMsg('dash-msg', r.message, true);
+        refreshDashboard();
+      }).catch(function (e) {
+        showMsg('dash-msg', e.message || 'Failed to clear demo data.', false);
+      });
+    }
   </script>
 </body>
 </html>
