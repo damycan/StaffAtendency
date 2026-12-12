@@ -200,6 +200,16 @@
       max-width: 420px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
     }
+    .hidden-cam-stage {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 320px;
+      height: 240px;
+      opacity: 0.01;
+      pointer-events: none;
+      overflow: hidden;
+    }
     footer {
       position: relative;
       z-index: 1;
@@ -214,13 +224,18 @@
     }
     footer a { color: #38bdf8; text-decoration: underline; }
     @media print {
-      .license-bar, .top-actions, .sub-tabs, .preset-row, footer, .overlay { display: none !important; }
+      .license-bar, .top-actions, .sub-tabs, .preset-row, footer, .overlay, .hidden-cam-stage { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
     }
   </style>
 </head>
 <body>
   <div class="overlay"></div>
+  <div class="hidden-cam-stage" aria-hidden="true">
+    <video id="cam-video" width="320" height="240" autoplay playsinline muted></video>
+    <canvas id="cam-canvas" width="320" height="240"></canvas>
+  </div>
+
   <div class="shell">
     <div class="top-bar">
       <div class="clock-box" id="clock-left">--:--:--</div>
@@ -241,18 +256,15 @@
     <div id="wotd-banner" class="wotd-banner" style="display:none;"></div>
 
     <div class="license-bar">
-      <input type="text" id="client-key" placeholder="Enter Organization License Key (e.g. GNT-XXXX-XXXX)" />
+      <input type="text" id="client-key" autocomplete="off" placeholder="Enter Organization License Key (e.g. GNT-XXXX-XXXX)" />
       <button type="button" class="btn-blue" onclick="connectLicense()">Load Register</button>
     </div>
 
     <div id="kiosk-view" class="card">
       <div class="search-bar-row">
-        <input type="text" id="staff-search" placeholder="Search your name or department (Admin, IT, HR, etc.)" oninput="renderKioskStaff()" />
+        <input type="text" id="staff-search" autocomplete="off" placeholder="Search your name or department (Admin, IT, HR, etc.)" oninput="renderKioskStaff()" />
       </div>
       <div id="cam-status" style="font-size:0.78rem; color:#475569; margin-bottom:10px;">Camera: Controlled via IT System Settings / Sheet</div>
-
-      <video id="cam-video" autoplay playsinline muted style="display:none;"></video>
-      <canvas id="cam-canvas" width="320" height="240" style="display:none;"></canvas>
 
       <div style="overflow-x:auto;">
         <table>
@@ -285,13 +297,13 @@
       </div>
 
       <div class="sub-tabs" id="dash-tabs">
-        <button type="button" class="sub-tab active" data-tab="daily" onclick="switchDashTab('daily', this)">Daily &amp; Absentees</button>
-        <button type="button" class="sub-tab" data-tab="staff" onclick="switchDashTab('staff', this)">Staff, PINs &amp; Fingerprint</button>
-        <button type="button" class="sub-tab" data-tab="payroll" onclick="switchDashTab('payroll', this)">Payroll &amp; Excel (.xlsx)</button>
+        <button type="button" class="sub-tab active" data-tab="daily" onclick="switchDashTab('daily', this)">Daily & Absentees</button>
+        <button type="button" class="sub-tab" data-tab="staff" onclick="switchDashTab('staff', this)">Staff, PINs & Fingerprint</button>
+        <button type="button" class="sub-tab" data-tab="payroll" onclick="switchDashTab('payroll', this)">Payroll & Excel (.xlsx)</button>
         <button type="button" class="sub-tab" data-tab="override" onclick="switchDashTab('override', this)">Attendance Override</button>
         <button type="button" class="sub-tab" data-tab="wotd" onclick="switchDashTab('wotd', this)">Word of the Day</button>
-        <button type="button" class="sub-tab" data-tab="access" onclick="switchDashTab('access', this)">IT &amp; Access Rights</button>
-        <button type="button" class="sub-tab" data-tab="snapshots" onclick="switchDashTab('snapshots', this)">Snapshots &amp; Sheet View</button>
+        <button type="button" class="sub-tab" data-tab="access" onclick="switchDashTab('access', this)">IT & Access Rights</button>
+        <button type="button" class="sub-tab" data-tab="snapshots" onclick="switchDashTab('snapshots', this)">Snapshots & Sheet View</button>
         <button type="button" class="sub-tab" data-tab="itsettings" onclick="switchDashTab('itsettings', this)">IT System Settings</button>
       </div>
 
@@ -311,7 +323,7 @@
       </div>
 
       <div id="panel-staff" style="display:none;">
-        <h4>Register Staff Member (PIN 4-10 Chars, RFID &amp; Fingerprint Enrollment)</h4>
+        <h4>Register Staff Member (PIN 4-10 Chars, RFID & Fingerprint Enrollment)</h4>
         <div class="grid-3">
           <div class="field"><label>Staff ID</label><input type="text" id="new-sid" placeholder="STF-001" /></div>
           <div class="field"><label>Full Name</label><input type="text" id="new-sname" placeholder="Full Name" /></div>
@@ -336,7 +348,7 @@
       </div>
 
       <div id="panel-payroll" style="display:none;">
-        <h4>Hours Worked, Advances/Deductions &amp; Net Pay Calculator</h4>
+        <h4>Hours Worked, Advances/Deductions & Net Pay Calculator</h4>
         <div class="preset-row">
           <button type="button" class="btn-outline" onclick="setDatePreset('week')">This Week</button>
           <button type="button" class="btn-outline" onclick="setDatePreset('7days')">Last 7 Days</button>
@@ -413,7 +425,7 @@
           </div>
           <div class="field"><label>Initial Password (4-10 chars)</label><input type="text" id="usr-pass" maxlength="10" placeholder="4 to 10 characters" /></div>
         </div>
-        <button type="button" class="btn-blue" onclick="createDelegatedAccount()">Create Account &amp; Grant Rights</button>
+        <button type="button" class="btn-blue" onclick="createDelegatedAccount()">Create Account & Grant Rights</button>
 
         <h4 style="margin-top:18px;">Authorized Dashboard Users</h4>
         <table>
@@ -424,7 +436,7 @@
 
       <div id="panel-snapshots" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h4 style="margin:0;">Live Sheet &amp; Verification Snapshots</h4>
+          <h4 style="margin:0;">Live Sheet & Verification Snapshots</h4>
           <button type="button" class="btn-green" onclick="exportRealExcelWorkbook()">Export Full Excel Workbook (.xlsx)</button>
         </div>
         <div style="overflow-x:auto; margin-top:10px;">
@@ -436,7 +448,7 @@
       </div>
 
       <div id="panel-itsettings" style="display:none;">
-        <h4>IT System Admin Configuration &amp; Maintenance</h4>
+        <h4>IT System Admin Configuration & Maintenance</h4>
         <div class="grid-3">
           <div class="field"><label>Organization Title</label><input type="text" id="it-org" /></div>
           <div class="field"><label>Late Hour (0-23)</label><input type="number" id="it-lh" min="0" max="23" /></div>
@@ -498,7 +510,7 @@
           <strong style="color:#991b1b;">Demo Data Cleanup (Post-Testing Reset)</strong>
           <p style="font-size:0.8rem; color:#7f1d1d; margin:6px 0 10px;">Clear test attendance logs and salary records after running a client demo.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-red" onclick="clearDemoRecords(false)">Clear Attendance &amp; Payroll Logs Only</button>
+            <button type="button" class="btn-red" onclick="clearDemoRecords(false)">Clear Attendance & Payroll Logs Only</button>
             <button type="button" class="btn-outline" onclick="clearDemoRecords(true)">Clear Logs + Demo Staff</button>
           </div>
         </div>
@@ -506,7 +518,7 @@
     </div>
   </div>
 
-  <!-- STAFF SIGN IN / SIGN OUT POP-UP MODAL (WITH LOGIN-TIME PIN UPDATE PROMPT) -->
+  <!-- STAFF SIGN IN / SIGN OUT POP-UP MODAL -->
   <div id="clock-modal" class="modal-backdrop">
     <div class="modal-box">
       <h3 id="clock-modal-title" style="margin-top:0;">Verify Attendance</h3>
@@ -523,7 +535,7 @@
         </div>
         <div class="field" id="modal-pin-wrap">
           <label id="modal-cred-lbl">Enter Staff PIN</label>
-          <input type="password" id="modal-cred-input" maxlength="10" placeholder="Enter PIN" />
+          <input type="password" id="modal-cred-input" name="kiosk_staff_pin_entry" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="10" placeholder="Enter PIN" />
         </div>
         <div id="modal-fp-wrap" style="display:none; margin-bottom:12px;">
           <button type="button" class="btn-blue" style="width:100%;" onclick="scanFingerprintForLogin()">Scan Fingerprint Now</button>
@@ -541,11 +553,11 @@
         <strong id="staff-pin-prompt-title" style="display:block; margin-bottom:6px; color:#1e3a8a;">Update Your PIN (4-10 characters)</strong>
         <div class="field">
           <label>Current PIN</label>
-          <input type="password" id="login-pin-old" maxlength="10" placeholder="Enter current PIN" />
+          <input type="password" id="login-pin-old" autocomplete="new-password" maxlength="10" placeholder="Enter current PIN" />
         </div>
         <div class="field">
           <label>New PIN (4-10 characters)</label>
-          <input type="password" id="login-pin-new" maxlength="10" placeholder="4 to 10 characters" />
+          <input type="password" id="login-pin-new" autocomplete="new-password" maxlength="10" placeholder="4 to 10 characters" />
         </div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button type="button" class="btn-outline" onclick="toggleStaffLoginPinUpdate(false)">Back</button>
@@ -564,11 +576,11 @@
       <p id="dash-login-sub" style="font-size:0.82rem; color:#475569;">Sign in alone with one account at a time using only that account's User ID and password.</p>
       <div class="field">
         <label id="login-uid-lbl">User ID</label>
-        <input type="text" id="login-uid" placeholder="Enter User ID" />
+        <input type="text" id="login-uid" autocomplete="username" placeholder="Enter User ID" />
       </div>
       <div class="field">
         <label>Password</label>
-        <input type="password" id="login-pass" maxlength="10" placeholder="Enter password" />
+        <input type="password" id="login-pass" autocomplete="current-password" maxlength="10" placeholder="Enter password" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn-outline" onclick="closeDashLoginModal()">Cancel</button>
@@ -578,18 +590,18 @@
     </div>
   </div>
 
-  <!-- CHANGE OWN PASSWORD MODAL (ADMIN / IT / DELEGATED, 4-10 CHARS) -->
+  <!-- CHANGE OWN PASSWORD MODAL -->
   <div id="pass-modal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin-top:0;">Update Dashboard Password</h3>
       <p style="font-size:0.82rem; color:#475569;">Enter your current password and a new password (4 to 10 characters).</p>
       <div class="field">
         <label>Current Password</label>
-        <input type="password" id="current-private-pass" maxlength="10" placeholder="Enter current password" />
+        <input type="password" id="current-private-pass" autocomplete="new-password" maxlength="10" placeholder="Enter current password" />
       </div>
       <div class="field">
         <label>New Password (4-10 characters)</label>
-        <input type="password" id="new-private-pass" maxlength="10" placeholder="4 to 10 characters" />
+        <input type="password" id="new-private-pass" autocomplete="new-password" maxlength="10" placeholder="4 to 10 characters" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn-outline" onclick="closeChangePassModal()">Close</button>
@@ -612,13 +624,13 @@
   </div>
 
   <footer>
-    Powered by: <strong>Genesis Net Technologies</strong> &bull; Inventing Tomorrow, Today &bull; Support: +256 746 803012 / +256 789 428752 &bull;
+    Powered by: <strong>Genesis Net Technologies</strong> • Inventing Tomorrow, Today • Support: +256 746 803012 / +256 789 428752 •
     <sub>© 2026 Genesis Net Technologies • Inventing Tomorrow, Today • All rights reserved.</sub>
-    <a id="consult-link" href="https://wa.me/256746803012?text=Hello%20Genesis%20Net%20Technologies%2C%20I%20would%20like%20a%20system%20consultation." target="_blank">System Consultation &amp; Contact Form</a>
+    <a id="consult-link" href="https://wa.me/256746803012?text=Hello%20Genesis%20Net%20Technologies%2C%20I%20would%20like%20a%20system%20consultation." target="_blank">System Consultation & Contact Form</a>
   </footer>
 
   <script>
-    const BACKEND_EXEC_URL = 'https://script.google.com/macros/s/AKfycbw-ER4Z_EHtjFGMIISyhZNHnv6BB_99mBTOt7h3_2EOQOWOyklFKWK0d5kHbkEy98Yuow/exec';
+    const BACKEND_EXEC_URL = 'https://script.google.com/macros/s/AKfycbw_rIvc0Ku9zVJmr_hA6DUzlSdMohXxr5lFp67HDK7EkawuQuk1kuwqGN3l7Myld3xqMw/exec';
 
     let kioskStaffList = [];
     let showAuthMethodFlag = true;
@@ -764,11 +776,23 @@
       }
       return fetch(BACKEND_EXEC_URL, {
         method: 'POST',
+        mode: 'cors',
+        redirect: 'follow',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ actionType: fnName, args: args })
-      }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j.ok) throw new Error(j.error || 'Server error');
-        return j.data;
-      });
+      })
+        .then(function (r) { return r.text(); })
+        .then(function (txt) {
+          let j;
+          try {
+            j = JSON.parse(txt);
+          } catch (parseErr) {
+            throw new Error('Server returned non-JSON response. Redeploy Apps Script Web App with "Who has access: Anyone".');
+          }
+          if (!j.ok) throw new Error(j.error || 'Server error');
+          return j.data;
+        });
     }
 
     function showMsg(id, text, isOk) {
@@ -844,7 +868,7 @@
       const st = kioskStaffList.find(function (x) { return x.staffId === staffId; }) || { staffId: staffId, name: staffId, fingerprintId: '' };
       pendingClock = { staffId: st.staffId, staffName: st.name, action: action, fingerprintId: st.fingerprintId };
 
-      if (cameraEnabledFlag && !cameraReady) {
+      if (cameraEnabledFlag) {
         initCamera();
       }
 
@@ -852,12 +876,16 @@
       document.getElementById('clock-modal-sub').textContent = 'Complete verification to record your timestamp.';
       document.getElementById('modal-method-wrap').style.display = showAuthMethodFlag ? 'block' : 'none';
       document.getElementById('modal-method').value = 'PIN';
-      document.getElementById('modal-cred-input').value = '';
+      const credInput = document.getElementById('modal-cred-input');
+      credInput.value = '';
       document.getElementById('clock-modal-msg').style.display = 'none';
       toggleStaffLoginPinUpdate(false, '');
       toggleModalMethodUI();
       document.getElementById('clock-modal').style.display = 'flex';
-      document.getElementById('modal-cred-input').focus();
+      setTimeout(function () {
+        credInput.value = '';
+        credInput.focus();
+      }, 40);
     }
 
     function closeClockModal() {
@@ -946,21 +974,31 @@
       }
     }
 
-    function submitClockModal() {
+    async function submitClockModal() {
       const key = document.getElementById('client-key').value.trim();
       const method = document.getElementById('modal-method').value;
       const cred = document.getElementById('modal-cred-input').value.trim();
-      const snap = cameraEnabledFlag ? captureSnapshot() : '';
+      const submitBtn = document.getElementById('modal-submit-btn');
 
+      submitBtn.disabled = true;
       showMsg('clock-modal-msg', 'Verifying...', true);
-      callBackend('submitAttendance', [{
-        licenseKey: key,
-        staffId: pendingClock.staffId,
-        action: pendingClock.action,
-        method: method,
-        credential: cred,
-        snapshotDataUrl: snap
-      }]).then(function (res) {
+
+      try {
+        let snap = '';
+        if (cameraEnabledFlag) {
+          await ensureCameraReady(1800);
+          snap = captureSnapshot();
+        }
+
+        const res = await callBackend('submitAttendance', [{
+          licenseKey: key,
+          staffId: pendingClock.staffId,
+          action: pendingClock.action,
+          method: method,
+          credential: cred,
+          snapshotDataUrl: snap
+        }]);
+
         speakPhrase(formatLoginVoicePhrase(res.staffName || pendingClock.staffName));
         if (res.mustChangePin && method === 'PIN') {
           document.getElementById('staff-pin-prompt-title').textContent = 'Update Required: Set Your New PIN (4-10 chars)';
@@ -970,10 +1008,12 @@
         }
         closeClockModal();
         showMsg('kiosk-msg', res.staffName + ' — ' + res.action + ' at ' + res.time + (res.snapshotSaved ? ' (Snapshot saved)' : ''), true);
-      }).catch(function (err) {
+      } catch (err) {
         speakPhrase('Authentication failed');
         showMsg('clock-modal-msg', err.message || 'Verification failed.', false);
-      });
+      } finally {
+        submitBtn.disabled = false;
+      }
     }
 
     function stopCameraStream() {
@@ -1003,40 +1043,91 @@
       if (!cameraEnabledFlag) {
         stopCameraStream();
         statusEl.textContent = 'Camera: Disabled in IT System Settings / Sheet';
-        return;
+        return Promise.resolve(false);
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusEl.textContent = 'Camera: Not supported in this browser';
-        return;
+        return Promise.resolve(false);
       }
-      if (cameraReady || cameraStarting) return;
+      const videoEl = document.getElementById('cam-video');
+      if (cameraReady && videoEl && videoEl.videoWidth > 0) {
+        return Promise.resolve(true);
+      }
+      if (cameraStarting) {
+        return Promise.resolve(false);
+      }
       cameraStarting = true;
-      navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false })
+      return navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' }, audio: false })
         .then(function (stream) {
-          cameraStarting = false;
           if (!cameraEnabledFlag) {
+            cameraStarting = false;
             stream.getTracks().forEach(function (t) { t.stop(); });
             statusEl.textContent = 'Camera: Disabled in IT System Settings / Sheet';
-            return;
+            return false;
           }
-          document.getElementById('cam-video').srcObject = stream;
-          cameraReady = true;
-          statusEl.textContent = 'Camera: Active (managed via IT System Settings / Sheet)';
+          videoEl.srcObject = stream;
+          return new Promise(function (resolve) {
+            let done = false;
+            function finish(ok) {
+              if (done) return;
+              done = true;
+              cameraStarting = false;
+              cameraReady = ok;
+              statusEl.textContent = ok
+                ? 'Camera: Active (managed via IT System Settings / Sheet)'
+                : 'Camera: Stream started, waiting for frame';
+              resolve(ok);
+            }
+            videoEl.onloadedmetadata = function () {
+              videoEl.play().then(function () {
+                setTimeout(function () { finish(videoEl.videoWidth > 0); }, 180);
+              }).catch(function () {
+                finish(videoEl.videoWidth > 0);
+              });
+            };
+            videoEl.play().catch(function () {});
+            setTimeout(function () { finish(videoEl.videoWidth > 0); }, 1200);
+          });
         })
         .catch(function () {
           cameraStarting = false;
           cameraReady = false;
-          statusEl.textContent = 'Camera: Blocked or unavailable (check browser HTTPS permission)';
+          statusEl.textContent = 'Camera: Blocked, busy in another browser, or unavailable';
+          return false;
         });
     }
 
+    function ensureCameraReady(timeoutMs) {
+      const videoEl = document.getElementById('cam-video');
+      if (cameraReady && videoEl && videoEl.videoWidth > 0) {
+        return Promise.resolve(true);
+      }
+      initCamera();
+      const start = Date.now();
+      return new Promise(function (resolve) {
+        const timer = setInterval(function () {
+          if (videoEl && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+            cameraReady = true;
+            clearInterval(timer);
+            resolve(true);
+          } else if (Date.now() - start >= (timeoutMs || 1800)) {
+            clearInterval(timer);
+            resolve(false);
+          }
+        }, 120);
+      });
+    }
+
     function captureSnapshot() {
-      if (!cameraEnabledFlag || !cameraReady) return '';
+      if (!cameraEnabledFlag) return '';
       const v = document.getElementById('cam-video');
       const c = document.getElementById('cam-canvas');
-      if (!v.videoWidth || !v.videoHeight) return '';
+      if (!v || !c || !v.videoWidth || !v.videoHeight) return '';
+      c.width = 320;
+      c.height = 240;
       c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.65);
+      const dataUrl = c.toDataURL('image/jpeg', 0.65);
+      return (dataUrl && dataUrl.length > 1000) ? dataUrl : '';
     }
 
     function toggleFullScreen() {
